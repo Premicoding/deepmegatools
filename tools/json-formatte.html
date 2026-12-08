@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Studio · Free Online JSON Formatter, Validator & Converter</title>
+<meta name="description" content="Free online JSON formatter, validator, beautifier, minifier, tree viewer, diff checker, CSV converter and JSON Path query tool. Works 100% in your browser.">
+<style>
+  /* ============ RESET & TOKENS ============ */
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#f9fafc; --surface:#ffffff; --surface2:#f8fafc;
+    --text:#1e293b; --text2:#334155; --text3:#475569; 
+    --muted:#475569;
+    --border:#e2e8f0; --border2:#cbd5e1;
+    --accent:#2563eb; --accent2:#1d4ed8; --accent-soft:#dbeafe;
+    --success:#10b981; --danger:#ef4444; --warn:#f59e0b;
+    --code-bg:#0f172a; --code-text:#e2e8f0;
+    --shadow:0 20px 40px -12px rgba(0,0,0,.1),0 4px 16px -4px rgba(0,0,0,.05);
+    --shadow-sm:0 2px 8px rgba(0,0,0,.06);
+    /* editor tokens */
+    --panel:#ffffff; --panel2:#f8fafc; --ed-border:#e2e8f0;
+    /* Fixed Syntax Colors for Light Mode */
+    --key:#0369a1; --str:#15803d; --num:#b45309; --bool:#6d28d9; --null:#b91c1c; --punc:#475569;
+    /* Button specific contrast colors */
+    --btn-success-text: #047857;
+    --btn-danger-text: #b91c1c;
+  }
+  
+  html[data-theme="dark"]{
+    --bg:#0b1120; --surface:#111827; --surface2:#1e293b;
+    --text:#f8fafc; --text2:#e2e8f0; --text3:#cbd5e1; 
+    --muted:#94a3b8;
+    --border:#334155; --border2:#475569;
+    --accent:#60a5fa; --accent2:#3b82f6; --accent-soft:#1e3a5f;
+    --code-bg:#020617; --code-text:#f8fafc;
+    --shadow:0 20px 40px -12px rgba(0,0,0,.6),0 4px 16px -4px rgba(0,0,0,.4);
+    --shadow-sm:0 2px 8px rgba(0,0,0,.4);
+    --panel:#0f172a; --panel2:#1e293b; --ed-border:#334155;
+    /* Fixed Syntax Colors for Dark Mode */
+    --key:#7dd3fc; --str:#86efac; --num:#fde047; --bool:#d8b4fe; --null:#fca5a5; --punc:#94a3b8;
+    /* Button specific contrast colors for Dark Mode */
+    --btn-success-text: #34d399;
+    --btn-danger-text: #f87171;
+  }
+
+  body{
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.7;
+    padding:1rem 0; transition:background .3s,color .3s;
+    overflow-x: hidden;
+  }
+
+  .container{
+    max-width: 100%; 
+    margin:0 auto;
+    padding: 0 0.5rem;
+  }
+  @media(min-width: 1100px) {
+    .container { max-width: 1200px; padding: 0 2rem; }
+  }
+
+  /* ============ TOPBAR ============ */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--surface);border-radius:16px;padding:.8rem 1rem;
+    box-shadow:var(--shadow-sm);margin-bottom:1rem;position:sticky;top:.5rem;z-index:50;
+    border:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.1rem;color:var(--text)}
+  .brand-icon{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;width:32px;height:32px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;
+  }
+  .topbar-actions{display:flex;gap:.5rem;align-items:center}
+  .icon-btn{
+    background:var(--surface2);border:1px solid var(--border);color:var(--text);
+    width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;
+    display:flex;align-items:center;justify-content:center;transition:all .15s;
+  }
+  .icon-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+
+  /* ============ ARTICLE ============ */
+  .article{
+    background:var(--surface);border-radius:20px;box-shadow:var(--shadow);
+    padding:2rem 1rem;margin-bottom:1.5rem;transition:background .3s;
+  }
+  @media(min-width: 700px){
+    .article{ padding: 3rem 2.5rem; border-radius: 32px; }
+  }
+
+  h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;
+     margin-bottom:1rem;color:var(--text);border-left:6px solid var(--accent);
+     padding-left:1rem}
+  h2{font-size:1.5rem;font-weight:600;letter-spacing:-.01em;margin:2rem 0 .8rem;
+     color:var(--text);padding-bottom:.35rem;border-bottom:2px solid var(--border)}
+  h3{font-size:1.2rem;font-weight:600;margin:1.5rem 0 .5rem;color:var(--text)}
+  p{margin-bottom:1rem;font-size:1rem;color:var(--text3)}
+  .lead{font-size:1.15rem;color:var(--text2);margin-bottom:1.5rem;font-weight:400;
+        border-left:4px solid var(--accent-soft);padding-left:1rem}
+  @media(min-width:700px){h1{font-size:2.6rem}h2{font-size:1.9rem}p{font-size:1.06rem}}
+
+  /* code */
+  pre{background:var(--code-bg);color:var(--code-text);padding:1.2rem;
+      border-radius:12px;overflow-x:auto;font-size:.88rem;
+      font-family:'SF Mono','Fira Code',Menlo,Consolas,monospace;margin:1.2rem 0;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  code{font-family:'SF Mono','Fira Code',Menlo,Consolas,monospace;background:var(--surface2);
+       color:var(--text);padding:.15rem .4rem;border-radius:6px;font-size:.9em}
+  pre code{background:transparent;color:inherit;padding:0;font-size:1em}
+
+  .json-inline{background:var(--surface2);border-left:4px solid var(--accent);
+    padding:1rem 1.2rem;border-radius:12px;font-family:monospace;font-size:.88rem;
+    margin:1rem 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+
+  ul,ol{margin:.7rem 0 1.3rem 1.5rem;color:var(--text3)}
+  li{margin-bottom:.45rem;font-size:1rem}
+  li strong{color:var(--text)}
+
+  /* feature grid */
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:1rem;margin:1.5rem 0 1.2rem}
+  .feature-card{background:var(--surface2);border-radius:14px;padding:1.2rem;
+    border:1px solid var(--border2);transition:transform .15s,box-shadow .2s,border-color .2s}
+  .feature-card:hover{border-color:var(--accent);box-shadow:0 12px 24px -8px rgba(0,0,0,.12);
+    transform:translateY(-2px);background:var(--surface)}
+  .feature-card h3{margin:0 0 .5rem;font-size:1.05rem;display:flex;align-items:center;gap:.4rem;color:var(--text)}
+  .feature-card p{margin:0;font-size:.9rem;color:var(--text3);line-height:1.5}
+
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:.8rem;margin:1.5rem 0;counter-reset:sc}
+  .step-item{display:flex;align-items:flex-start;gap:.8rem;background:var(--surface2);
+    padding:.8rem 1rem;border-radius:12px;border-left:4px solid var(--accent);counter-increment:sc}
+  .step-item::before{content:counter(sc);font-weight:700;font-size:1rem;color:var(--accent);
+    background:var(--surface);width:1.7rem;height:1.7rem;display:flex;align-items:center;
+    justify-content:center;border-radius:50%;flex-shrink:0;box-shadow:var(--shadow-sm)}
+  .step-item p{margin:0;font-size:.95rem}
+
+  /* faq */
+  .faq-item{margin-bottom:1.2rem;border-bottom:1px solid var(--border);padding-bottom:1rem}
+  .faq-item h3{margin:0 0 .4rem;font-size:1.1rem}
+  .faq-item p{margin:0;font-size:.95rem}
+
+  .highlight-box{background:var(--accent-soft);border-radius:14px;padding:1.4rem;
+    border:1px solid var(--accent);margin:1.8rem 0}
+  .highlight-box p:last-child{margin-bottom:0}
+  html[data-theme="dark"] .highlight-box{background:#1e2a3a;border-color:#2d4a6b}
+
+  .chip{background:var(--surface2);padding:.3rem .8rem;border-radius:50px;
+    font-size:.85rem;font-weight:500;color:var(--text);border:1px solid var(--border)}
+  .flex-wrap{display:flex;flex-wrap:wrap;gap:.5rem .8rem;margin:1rem 0}
+
+  .text-small{font-size:.9rem;color:var(--muted);margin-top:1.5rem}
+
+  /* ============ TOOL ============ */
+  .tool-section{
+    background:var(--surface);border-radius:16px;box-shadow:var(--shadow);
+    padding:1rem 0.5rem;
+    margin-bottom:1.5rem;border:1px solid var(--border);
+  }
+  @media(min-width: 700px){
+    .tool-section{ padding: 2rem; border-radius: 28px; }
+  }
+
+  .tool-header{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap; padding: 0 0.5rem;}
+  .tool-header h2{margin:0;border:none;padding:0;font-size:1.3rem}
+  
+  /* 🔥 FIX: Badge Contrast Ratio Update 🔥 */
+  .tool-header .badge{
+    background: #1d4ed8; /* गहरा नीला बैकग्राउंड */
+    color: #ffffff;     /* सफ़ेद टेक्स्ट */
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .2rem .6rem;
+    border-radius: 30px;
+  }
+
+  /* toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem;align-items:center; padding: 0 0.5rem;}
+  button{
+    background:var(--surface2);border:1px solid var(--border);color:var(--text);
+    font-weight:600;font-size:.8rem;padding:.5rem .8rem;border-radius:30px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:.3rem;transition:all .15s;white-space:nowrap;
+  }
+  button:hover{background:var(--border2);border-color:var(--accent);transform:translateY(-1px)}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#ffffff;}
+  button.primary:hover{background:var(--accent2)}
+  
+  /* Fixed Success & Danger buttons for contrast */
+  button.success{
+    background:color-mix(in srgb,var(--success) 15%,transparent);
+    border-color:var(--success);
+    color:var(--btn-success-text);
+  }
+  button.danger{
+    background:color-mix(in srgb,var(--danger) 15%,transparent);
+    border-color:var(--danger);
+    color:var(--btn-danger-text);
+  }
+
+  .spacer{flex:1}
+  
+  /* Status badges fixed for contrast */
+  .status{font-size:.75rem;padding:.4rem .8rem;border-radius:30px;background:var(--panel2);
+    border:1px solid var(--ed-border);color:var(--text2);font-weight:500;
+    display:flex;align-items:center;gap:6px}
+  .status.valid{background:color-mix(in srgb,var(--success) 15%,transparent);
+    border-color:var(--success);color:var(--btn-success-text)}
+  .status.invalid{background:color-mix(in srgb,var(--danger) 15%,transparent);
+    border-color:var(--danger);color:var(--btn-danger-text)}
+
+  /* tabs */
+  .tabs{display:flex;gap:.3rem;margin-bottom:1rem;border-bottom:1px solid var(--ed-border);
+    flex-wrap:wrap;padding-bottom:.2rem; padding: 0 0.5rem;}
+  .tab{padding:.5rem .8rem;border-radius:30px 30px 0 0;cursor:pointer;font-size:.8rem;
+    font-weight:500;color:var(--muted);border:1px solid transparent;border-bottom:none;
+    transition:all .15s;user-select:none}
+  .tab:hover{color:var(--text);background:var(--panel2)}
+  .tab.active{color:var(--accent);border-color:var(--ed-border);background:var(--panel2);
+    border-bottom:1px solid var(--panel2);margin-bottom:-1px}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:1fr;gap:.8rem; padding: 0 0.5rem;}
+  @media(min-width: 900px){.grid{grid-template-columns:1fr 1fr; gap:1rem;}}
+  
+  .pane{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--ed-border);
+    border-radius:12px;overflow:hidden;min-height:0; width: 100%;}
+  .pane-header{display:flex;justify-content:space-between;align-items:center;
+    padding:.5rem .8rem;background:var(--panel2);border-bottom:1px solid var(--ed-border);
+    font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .pane-header .hint{text-transform:none;font-size:.7rem;color:var(--muted);font-weight:400}
+
+  .editor-wrap{position:relative;display:flex;flex:1;min-height:0;max-height:400px}
+  .line-numbers{background:var(--panel2);color:var(--muted);font-family:'JetBrains Mono',monospace;
+    font-size:.75rem;line-height:1.6;padding:.8rem .4rem;text-align:right;user-select:none;
+    border-right:1px solid var(--ed-border);overflow:hidden;min-width:36px}
+  
+  textarea,.highlight{
+    font-family:'JetBrains Mono','Fira Code',Consolas,monospace;font-size:.8rem;line-height:1.6;
+    padding:.8rem;border:none;outline:none;background:transparent;color:var(--text);
+    width:100%;resize:none;tab-size:2;white-space:pre;overflow:auto;
+  }
+  textarea{color:transparent;caret-color:var(--text);position:absolute;inset:0;z-index:2;background:transparent}
+  textarea::selection{background:color-mix(in srgb,var(--accent) 40%,transparent);color:transparent}
+  .highlight{position:relative;z-index:1;pointer-events:none;min-height:300px}
+  textarea{min-height:300px}
+
+  .hl-key{color:var(--key)}.hl-str{color:var(--str)}.hl-num{color:var(--num)}
+  .hl-bool{color:var(--bool)}.hl-null{color:var(--null)}.hl-punc{color:var(--punc)}
+
+  .tree{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.6;
+    padding:.8rem;overflow:auto;max-height:400px;min-height:300px}
+  .tree-node{margin-left:1rem}
+  .tree-toggle{cursor:pointer;user-select:none;display:inline-block;width:1rem;
+    color:var(--accent);font-weight:bold}
+  .tree-key{color:var(--key)}.tree-str{color:var(--str)}.tree-num{color:var(--num)}
+  .tree-bool{color:var(--bool)}.tree-null{color:var(--null)}.tree-brace{color:var(--punc)}
+
+  .diff-view{font-family:monospace;font-size:.75rem;padding:.8rem;overflow:auto;
+    max-height:400px;min-height:300px;line-height:1.4}
+  .diff-line{padding:.1rem .3rem;border-radius:4px;white-space:pre-wrap;word-break:break-all}
+  .diff-add{background:rgba(16,185,129,.2);color:var(--success); font-weight: 600;}
+  .diff-del{background:rgba(239,68,68,.2);color:var(--danger); font-weight: 600;}
+  .diff-same{color:var(--text3)}
+
+  .csv-view{font-family:monospace;font-size:.75rem;padding:.8rem;overflow:auto;
+    max-height:400px;min-height:300px;white-space:pre}
+
+  .stats{font-size:.7rem;color:var(--muted);background:var(--panel2);
+    padding:.3rem .7rem;border-radius:30px;border:1px solid var(--ed-border)}
+
+  .footer{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.8rem; padding: 0 0.5rem;}
+  .error-box{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent);
+    border-left:4px solid var(--danger);border-radius:.4rem;padding:.5rem .8rem;
+    font-size:.75rem;margin-top:.5rem;display:none;font-family:monospace;white-space:pre-wrap}
+  
+  .opts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;
+    color:var(--muted);margin-bottom:.8rem; padding: 0 0.5rem;}
+  .opts input[type=text]{background:var(--panel);border:1px solid var(--ed-border);color:var(--text);
+    border-radius:6px;padding:.35rem .6rem;font-family:monospace;font-size:.75rem;min-width:120px}
+  .opts select{background:var(--panel);border:1px solid var(--ed-border);color:var(--text);
+    border-radius:6px;padding:.35rem .6rem;font-size:.75rem}
+  .hidden{display:none!important}
+
+  /* modal + toast */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;
+    align-items:center;justify-content:center;z-index:100;padding:1rem}
+  .modal.show{display:flex}
+  .modal-content{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    padding:1.2rem;max-width:600px;width:100%;max-height:80vh;overflow:auto}
+  .modal-content h3{margin-bottom:.8rem;color:var(--text);font-size:1.1rem}
+  .modal-content pre{background:var(--panel2);padding:.8rem;border-radius:.4rem;
+    overflow:auto;font-size:.75rem;color:var(--text);border:1px solid var(--border)}
+  .kbd{background:var(--panel2);border:1px solid var(--border);padding:.1rem .4rem;
+    border-radius:4px;font-family:monospace;font-size:.7rem; color: var(--text2);}
+  .toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%) translateY(100px);
+    background:var(--success);color:#fff;padding:.6rem 1.2rem;border-radius:30px;
+    font-size:.8rem;font-weight:500;opacity:0;transition:all .3s;z-index:200;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:var(--danger)}
+
+  /* nav anchor list */
+  .quick-nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.2rem 0 0;padding:.8rem;
+    background:var(--surface2);border-radius:12px;border:1px solid var(--border)}
+  .quick-nav a{color:var(--accent);text-decoration:none;font-size:.8rem;font-weight:500;
+    padding:.25rem .7rem;border-radius:30px;background:var(--surface);border:1px solid var(--border);
+    transition:all .15s}
+  .quick-nav a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  /* Accessibility Focus Ring */
+  *:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ TOPBAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">{ }</div>
+      JSON Studio
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark or light theme" title="Toggle Theme">🌙</button>
+      <a href="#tool" style="text-decoration:none" aria-label="Jump to tool">
+        <button class="icon-btn" title="Open tool" aria-label="Jump to JSON tool">⚡</button>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ ARTICLE ============ -->
+    <article class="article">
+      <h1>Free Online JSON Formatter &amp; Validator</h1>
+      <p class="lead">Beautify, minify, edit, compare, and convert JSON — directly in your browser.</p>
+
+      <div class="quick-nav">
+        <a href="#what-is">What is it?</a>
+        <a href="#features">Features</a>
+        <a href="#tool">Try Tool</a>
+        <a href="#how-to">How to use</a>
+        <a href="#who">Who uses it</a>
+        <a href="#faq">FAQs</a>
+      </div>
+
+      <p>JSON (JavaScript Object Notation) is one of the most widely used data formats in modern web development. Developers use JSON to exchange data between applications, work with APIs, configure software, and store structured information.</p>
+
+      <p>However, reading large or unformatted JSON files can be difficult. Missing commas, incorrect quotation marks, misplaced brackets, and other syntax errors can also make debugging challenging.</p>
+
+      <p><strong>JSON Studio</strong> is a free online JSON formatter and validator that helps you format, validate, edit, compare, and convert JSON data directly in your browser. Whether you are a beginner, web developer, programmer, or API tester, this tool provides useful features to make working with JSON easier.</p>
+
+      <h2 id="what-is">What Is an Online JSON Formatter?</h2>
+      <p>An online JSON formatter is a tool that converts unformatted or compressed JSON data into a clean, properly structured, and readable format.</p>
+      <p>For example, consider this unformatted JSON:</p>
+      <div class="json-inline">{"name":"John","age":30,"city":"New York","active":true}</div>
+      <p>After formatting, it becomes:</p>
+      <div class="json-inline">{
+  "name": "John",
+  "age": 30,
+  "city": "New York",
+  "active": true
+}</div>
+      <p>The formatted version is easier to read, understand, edit, and debug. With JSON Studio, you can format JSON with different indentation options — 2 spaces, 4 spaces, tabs, or compact formatting.</p>
+
+      <h2 id="features">Key Features of JSON Studio</h2>
+      <p>JSON Studio is more than a basic JSON formatter. It combines several useful JSON development utilities in one interface.</p>
+
+      <div class="features-grid">
+        <div class="feature-card"><h3>✨ Formatter</h3><p>Adds proper indentation and line breaks to make JSON readable.</p></div>
+        <div class="feature-card"><h3>📦 Minifier</h3><p>Removes whitespace for compact API requests and storage.</p></div>
+        <div class="feature-card"><h3>✅ Validator</h3><p>Catches missing commas, wrong quotes, unclosed brackets.</p></div>
+        <div class="feature-card"><h3>🌳 Tree Viewer</h3><p>Explore nested objects and arrays with collapsible nodes.</p></div>
+        <div class="feature-card"><h3>🔍 Diff Checker</h3><p>Compare two JSONs and highlight added/removed lines.</p></div>
+        <div class="feature-card"><h3>📊 JSON to CSV</h3><p>Convert array-of-objects data into spreadsheet-ready CSV.</p></div>
+        <div class="feature-card"><h3>🔎 JSON Path</h3><p>Query nested values like <code>$.users[0].name</code>.</p></div>
+        <div class="feature-card"><h3>🔤 Sort Keys</h3><p>Arrange object keys alphabetically (recursive).</p></div>
+        <div class="feature-card"><h3>🧹 Dedupe</h3><p>Remove duplicate array entries including nested ones.</p></div>
+        <div class="feature-card"><h3>📁 Upload/Download</h3><p>Process JSON files without copy-paste.</p></div>
+        <div class="feature-card"><h3>🌙 Dark/Light</h3><p>Theme saved in your browser.</p></div>
+        <div class="feature-card"><h3>🔗 Share Link</h3><p>Encode JSON into a shareable URL.</p></div>
+      </div>
+
+      <!-- ============ TOOL ============ -->
+      <div class="tool-section" id="tool">
+        <div class="tool-header">
+          <h2>⚡ Try JSON Studio</h2>
+          <span class="badge">100% in-browser</span>
+        </div>
+
+        <!-- primary toolbar -->
+        <div class="toolbar">
+          <button class="primary" id="formatBtn" aria-label="Format JSON">✨ Beautify <span class="kbd">Ctrl+↵</span></button>
+          <button class="success" id="minifyBtn" aria-label="Minify JSON">📦 Minify</button>
+          <button id="validateBtn" aria-label="Validate JSON">✅ Validate</button>
+          <button id="sortBtn" aria-label="Sort JSON Keys">🔤 Sort Keys</button>
+          <button id="dedupeBtn" aria-label="Remove duplicates">🧹 Dedupe</button>
+          <button id="clearBtn" class="danger" aria-label="Clear all text">🗑️ Clear</button>
+          <div class="spacer"></div>
+          <div id="status" class="status" role="status" aria-live="polite">⏳ Ready</div>
+        </div>
+
+        <!-- secondary toolbar -->
+        <div class="toolbar">
+          <button id="uploadBtn" aria-label="Upload JSON File">📁 Upload</button>
+          <input type="file" id="fileInput" accept=".json,application/json" class="hidden" aria-label="Upload JSON file input">
+          <button id="downloadBtn" aria-label="Download JSON File">💾 Download</button>
+          <button id="copyBtn" aria-label="Copy output to clipboard">📋 Copy</button>
+          <button id="sampleBtn" aria-label="Load sample JSON">📋 Sample</button>
+          <button id="shareBtn" aria-label="Share JSON via link">🔗 Share</button>
+          <div class="spacer"></div>
+          <span class="stats" id="stats" aria-live="polite">0 chars · 0 lines</span>
+        </div>
+
+        <!-- tabs -->
+        <div class="tabs" id="tabs" role="tablist">
+          <div class="tab active" data-tab="editor" role="tab" aria-selected="true" tabindex="0">📝 Editor</div>
+          <div class="tab" data-tab="tree" role="tab" aria-selected="false" tabindex="0">🌳 Tree</div>
+          <div class="tab" data-tab="diff" role="tab" aria-selected="false" tabindex="0">🔍 Diff</div>
+          <div class="tab" data-tab="csv" role="tab" aria-selected="false" tabindex="0">📊 CSV</div>
+          <div class="tab" data-tab="query" role="tab" aria-selected="false" tabindex="0">🔎 JSON Path</div>
+        </div>
+
+        <!-- options -->
+        <div class="opts">
+          <label for="indentSelect">Indent:
+            <select id="indentSelect">
+              <option value="2" selected>2 spaces</option>
+              <option value="4">4 spaces</option>
+              <option value="1">1 tab</option>
+              <option value="0">compact</option>
+            </select>
+          </label>
+          <label style="display:flex; align-items:center; gap:4px;">
+            <input type="checkbox" id="sortKeysChk"> Sort on format
+          </label>
+          <label style="display:flex; align-items:center; gap:4px;">
+            <input type="checkbox" id="autoSaveChk" checked> Auto-save
+          </label>
+          <label for="diffBInput">Diff B: <input type="text" id="diffBInput" placeholder="Second JSON…"></label>
+          <label for="queryInput">Query: <input type="text" id="queryInput" placeholder="$.users[0].name"></label>
+          <button id="runQueryBtn" aria-label="Run query">Run</button>
+        </div>
+
+        <!-- editor grid -->
+        <div class="grid">
+          <div class="pane" id="inputPane">
+            <div class="pane-header"><span>📄 Input</span><span class="hint">paste / type / drop file</span></div>
+            <div class="editor-wrap">
+              <div class="line-numbers" id="inputLines" aria-hidden="true">1</div>
+              <div style="position:relative;flex:1;overflow:hidden">
+                <pre class="highlight" id="inputHighlight" aria-hidden="true"></pre>
+                <textarea id="inputArea" spellcheck="false" placeholder='{"name":"John","age":30,"tags":["a","b"]}' aria-label="JSON Input Editor"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane" id="outputPane">
+            <div class="pane-header"><span>📋 Output</span><span class="hint" id="outputHint">formatted result</span></div>
+            <div class="editor-wrap" id="outEditor">
+              <div class="line-numbers" id="outputLines" aria-hidden="true">1</div>
+              <div style="position:relative;flex:1;overflow:hidden">
+                <pre class="highlight" id="outputHighlight" aria-hidden="true"></pre>
+                <textarea id="outputArea" spellcheck="false" readonly aria-label="JSON Output Result"></textarea>
+              </div>
+            </div>
+            <div class="tree hidden" id="treeView" aria-label="Tree View Output"></div>
+            <div class="diff-view hidden" id="diffView" aria-label="Diff View Output"></div>
+            <div class="csv-view hidden" id="csvView" aria-label="CSV View Output"></div>
+            <div class="csv-view hidden" id="queryView" aria-label="Query Result Output"></div>
+          </div>
+        </div>
+
+        <div class="error-box" id="errorBox" role="alert"></div>
+
+        <div class="footer">
+          <span style="font-size:.7rem;color:var(--muted)">
+            <span class="kbd">Ctrl+Enter</span> format · <span class="kbd">Ctrl+S</span> download · <span class="kbd">Ctrl+Shift+C</span> copy
+          </span>
+          <div class="spacer"></div>
+          <span class="stats" id="historyStats">History: 0</span>
+        </div>
+      </div>
+
+      <h2 id="how-to">How to Use the Free Online JSON Formatter</h2>
+      <div class="steps">
+        <div class="step-item"><p>Paste JSON into the <strong>Input editor</strong> or <strong>upload a JSON file</strong>.</p></div>
+        <div class="step-item"><p>Click <strong>Beautify</strong> to format, or <strong>Minify</strong> to compress.</p></div>
+        <div class="step-item"><p>Use <strong>Validate</strong> to check syntax without changing data.</p></div>
+        <div class="step-item"><p>Switch tabs to view <strong>Tree</strong>, <strong>Diff</strong>, <strong>CSV</strong>, or <strong>JSON Path</strong>.</p></div>
+        <div class="step-item"><p>Click <strong>Copy</strong> or <strong>Download</strong> to save your result.</p></div>
+      </div>
+
+      <h2 id="who">Who Can Use JSON Studio?</h2>
+      <div class="flex-wrap">
+        <span class="chip">Web Developers</span>
+        <span class="chip">Backend Developers</span>
+        <span class="chip">Frontend Developers</span>
+        <span class="chip">Students</span>
+        <span class="chip">API Testers</span>
+        <span class="chip">Software Engineers</span>
+        <span class="chip">Beginners</span>
+      </div>
+      <ul>
+        <li><strong>Web Developers:</strong> Format and validate JSON used in web apps.</li>
+        <li><strong>Backend Developers:</strong> Inspect API responses and structured data.</li>
+        <li><strong>Frontend Developers:</strong> Understand JSON objects and arrays.</li>
+        <li><strong>Students:</strong> Learn JSON syntax and practice with structured data.</li>
+        <li><strong>API Testers:</strong> Compare JSON responses and inspect data.</li>
+        <li><strong>Software Engineers:</strong> Organize and troubleshoot configuration files.</li>
+        <li><strong>Beginners:</strong> Learn how objects, arrays, and nested structures work.</li>
+      </ul>
+
+      <h2>Why Use an Online JSON Formatter?</h2>
+      <ul>
+        <li>Improves JSON readability.</li>
+        <li>Helps identify syntax errors quickly.</li>
+        <li>Makes nested data easier to understand.</li>
+        <li>Simplifies JSON comparison.</li>
+        <li>Reduces unnecessary whitespace through minification.</li>
+        <li>Helps convert structured data into CSV.</li>
+        <li>Makes everyday development tasks easier.</li>
+      </ul>
+
+      <h2>Is JSON Studio Free &amp; Secure?</h2>
+      <p>Yes. JSON Studio is completely free to use and runs <strong>entirely in your browser</strong>. Core formatting, validation, comparison, and conversion operations do not upload your JSON to any server.</p>
+      <p>However, avoid entering confidential information into online tools unless you have verified their complete data-handling behavior. Browser storage and shared links should be considered when working with sensitive information.</p>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+
+      <div class="faq-item">
+        <h3>1. What is the best free online JSON formatter?</h3>
+        <p>A good JSON formatter should support formatting, validation, minification, and easy copying of output. JSON Studio combines these features with extra utilities like tree view, diff, CSV, and JSON Path.</p>
+      </div>
+      <div class="faq-item">
+        <h3>2. How do I format JSON online?</h3>
+        <p>Paste your JSON into the input editor and click <strong>Beautify</strong>. The tool adds proper indentation and line breaks.</p>
+      </div>
+      <div class="faq-item">
+        <h3>3. How can I validate JSON online?</h3>
+        <p>Paste your JSON and click <strong>Validate</strong>. The tool checks syntax and shows whether the data is valid or where the error is.</p>
+      </div>
+      <div class="faq-item">
+        <h3>4. What is the difference between Beautify and Minify?</h3>
+        <p>Beautify adds indentation for readability. Minify removes whitespace for compact, machine-friendly output.</p>
+      </div>
+      <div class="faq-item">
+        <h3>5. Can I compare two JSON files?</h3>
+        <p>Yes. Open the <strong>Diff</strong> tab and enter the second JSON in the <em>Diff B</em> field. Differences are color-highlighted.</p>
+      </div>
+      <div class="faq-item">
+        <h3>6. Can I convert JSON to CSV?</h3>
+        <p>Yes. The <strong>CSV</strong> tab converts supported arrays of objects into CSV text that you can paste into a spreadsheet.</p>
+      </div>
+      <div class="faq-item">
+        <h3>7. Can I view JSON as a tree?</h3>
+        <p>Yes. The <strong>Tree</strong> tab shows nested objects and arrays in an expandable/collapsible hierarchy.</p>
+      </div>
+      <div class="faq-item">
+        <h3>8. Do I need to install software?</h3>
+        <p>No. JSON Studio works in any modern browser — nothing to install.</p>
+      </div>
+
+      <h2>Final Words</h2>
+      <p>JSON is essential in modern web development, and working with structured data should be simple and efficient. JSON Studio brings useful JSON utilities together in one place — from formatting and validation to comparison, CSV conversion, and JSON Path queries.</p>
+
+      <div class="highlight-box">
+        <p><strong>Try JSON Studio today — make working with JSON data easier!</strong></p>
+      </div>
+
+      <p class="text-small">JSON Studio · free online JSON formatter, validator, beautifier, minifier, diff checker, tree viewer, and CSV converter — all in your browser.</p>
+    </article>
+  </main>
+</div>
+
+<!-- share modal -->
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+  <div class="modal-content">
+    <h3 id="shareModalTitle">🔗 Share this JSON</h3>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:.8rem">Copy the link below (JSON is encoded in the URL):</p>
+    <input type="text" id="shareUrl" readonly style="width:100%;padding:.6rem;background:var(--panel2);border:1px solid var(--ed-border);border-radius:.5rem;color:var(--text);font-family:monospace;font-size:.78rem" aria-label="Shareable JSON URL">
+    <div style="margin-top:1rem;display:flex;gap:.5rem;justify-content:flex-end">
+      <button id="closeShareModal" aria-label="Close modal">Close</button>
+      <button class="primary" id="copyShareUrl" aria-label="Copy link to clipboard">Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const inputArea=$('inputArea'), outputArea=$('outputArea');
+  const inputHighlight=$('inputHighlight'), outputHighlight=$('outputHighlight');
+  const inputLines=$('inputLines'), outputLines=$('outputLines');
+  const status=$('status'), stats=$('stats'), errorBox=$('errorBox');
+  const treeView=$('treeView'), diffView=$('diffView'), csvView=$('csvView'), queryView=$('queryView');
+  const outEditor=$('outEditor');
+  const tabs=document.querySelectorAll('.tab');
+  const indentSelect=$('indentSelect'), sortKeysChk=$('sortKeysChk'), autoSaveChk=$('autoSaveChk');
+  const diffBInput=$('diffBInput'), queryInput=$('queryInput');
+  const historyStats=$('historyStats');
+  const themeBtn=$('themeBtn');
+  const shareModal=$('shareModal'), shareUrl=$('shareUrl');
+  const toastEl=$('toast');
+
+  const LS_KEY='jsonStudio_v5', HISTORY_KEY='jsonStudio_history_v5', THEME_KEY='jsonStudio_theme_v5';
+  let currentTab='editor', saveTimer=null;
+
+  // ---------- utils ----------
+  const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function toast(msg,isErr){toastEl.textContent=msg;toastEl.className='toast show'+(isErr?' err':'');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),2000);}
+  function setStatus(type,msg){status.className='status';if(type==='valid')status.classList.add('valid');else if(type==='invalid')status.classList.add('invalid');status.innerHTML=(type==='valid'?'✅ ':type==='invalid'?'❌ ':'⏳ ')+msg;}
+  function showError(msg){if(msg){errorBox.style.display='block';errorBox.textContent=msg;}else{errorBox.style.display='none';errorBox.textContent='';}}
+
+  // ---------- highlight ----------
+  function highlightJSON(json){
+    if(!json) return '';
+    let s=escapeHtml(json);
+    s=s.replace(/"([^"\\]*(?:\\.[^"\\]*)*)"(\s*:)?/g,(m,str,colon)=>colon?`<span class="hl-key">"${str}"</span><span class="hl-punc">${colon}</span>`:`<span class="hl-str">"${str}"</span>`);
+    s=s.replace(/\b(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g,'<span class="hl-num">$1</span>');
+    s=s.replace(/\b(true|false)\b/g,'<span class="hl-bool">$1</span>');
+    s=s.replace(/\bnull\b/g,'<span class="hl-null">null</span>');
+    s=s.replace(/([{}[\],])/g,'<span class="hl-punc">$1</span>');
+    return s;
+  }
+  function updateHighlight(){
+    inputHighlight.innerHTML=highlightJSON(inputArea.value)+'\n';
+    outputHighlight.innerHTML=highlightJSON(outputArea.value)+'\n';
+    inputHighlight.scrollTop=inputArea.scrollTop;inputHighlight.scrollLeft=inputArea.scrollLeft;
+    outputHighlight.scrollTop=outputArea.scrollTop;outputHighlight.scrollLeft=outputArea.scrollLeft;
+  }
+  function updateLineNumbers(){
+    const c=t=>t?t.split('\n').length:1;
+    inputLines.innerHTML=Array.from({length:c(inputArea.value)},(_,i)=>i+1).join('<br>');
+    outputLines.innerHTML=Array.from({length:c(outputArea.value)},(_,i)=>i+1).join('<br>');
+    inputLines.scrollTop=inputArea.scrollTop;outputLines.scrollTop=outputArea.scrollTop;
+  }
+  function refreshEditor(){updateHighlight();updateLineNumbers();updateStats();}
+  function updateStats(){const t=inputArea.value;const lines=t?t.split(/\r\n|\r|\n/).length:0;stats.textContent=`${t.length} chars · ${lines} lines`;}
+
+  // ---------- helpers ----------
+  function parseInput(){const raw=inputArea.value.trim();if(!raw)throw new Error('Input is empty. Paste JSON first.');try{return JSON.parse(raw);}catch(e){throw new Error('Invalid JSON: '+e.message);}}
+  function getIndent(){const v=indentSelect.value;if(v==='0')return 0;if(v==='1')return '\t';return parseInt(v,10);}
+  function sortObjDeep(obj){if(Array.isArray(obj))return obj.map(sortObjDeep);if(obj&&typeof obj==='object'){const o={};Object.keys(obj).sort().forEach(k=>o[k]=sortObjDeep(obj[k]));return o;}return obj;}
+  function dedupeArraysDeep(obj){if(Array.isArray(obj)){const m=obj.map(dedupeArraysDeep);const seen=new Set();return m.filter(v=>{const k=JSON.stringify(v);if(seen.has(k))return false;seen.add(k);return true;});}if(obj&&typeof obj==='object'){const o={};Object.keys(obj).forEach(k=>o[k]=dedupeArraysDeep(obj[k]));return o;}return obj;}
+
+  // ---------- actions ----------
+  function beautify(){try{let o=parseInput();if(sortKeysChk.checked)o=sortObjDeep(o);const t=JSON.stringify(o,null,getIndent());outputArea.value=t;showError(null);setStatus('valid','Formatted');refreshEditor();saveToLocal();pushHistory(t);}catch(e){outputArea.value='';showError(e.message);setStatus('invalid','Format failed');refreshEditor();}}
+  function minify(){try{let o=parseInput();if(sortKeysChk.checked)o=sortObjDeep(o);const t=JSON.stringify(o);outputArea.value=t;showError(null);setStatus('valid','Minified');refreshEditor();saveToLocal();pushHistory(t);}catch(e){outputArea.value='';showError(e.message);setStatus('invalid','Minify failed');refreshEditor();}}
+  function validate(){try{parseInput();showError(null);setStatus('valid','Valid JSON');}catch(e){showError(e.message);setStatus('invalid','Invalid JSON');}}
+  function sortKeys(){try{let o=sortObjDeep(parseInput());const t=JSON.stringify(o,null,getIndent());outputArea.value=t;showError(null);setStatus('valid','Keys sorted');refreshEditor();saveToLocal();}catch(e){showError(e.message);setStatus('invalid','Sort failed');}}
+  function dedupe(){try{let o=dedupeArraysDeep(parseInput());const t=JSON.stringify(o,null,getIndent());outputArea.value=t;showError(null);setStatus('valid','Arrays deduped');refreshEditor();saveToLocal();}catch(e){showError(e.message);setStatus('invalid','Dedupe failed');}}
+  function clearAll(){inputArea.value='';outputArea.value='';showError(null);setStatus('idle','Cleared');refreshEditor();saveToLocal();inputArea.focus();}
+
+  function loadSample(){
+    const s={name:"JSON Studio",version:5.0,features:["beautify","minify","validate","tree","diff","csv","query"],author:{name:"DevTools",contact:{email:"hi@example.com",website:"https://example.com"}},active:true,rating:4.9,tags:["json","tool","utility"],users:[{id:1,name:"Alice",roles:["admin","dev"]},{id:2,name:"Bob",roles:["dev"]},{id:3,name:"Carol",roles:["viewer"]}],meta:{created:"2024-01-01",nested:{deep:{value:null,flag:false}}}};
+    const t=JSON.stringify(s,null,2);inputArea.value=t;outputArea.value=t;showError(null);setStatus('valid','Sample loaded');refreshEditor();saveToLocal();
+  }
+
+  // ---------- file ----------
+  function uploadFile(file){if(!file)return;const r=new FileReader();r.onload=e=>{try{const txt=e.target.result;JSON.parse(txt);inputArea.value=txt;outputArea.value=txt;showError(null);setStatus('valid','File loaded');refreshEditor();saveToLocal();toast('Loaded: '+file.name);}catch(err){showError('Invalid JSON in file: '+err.message);setStatus('invalid','Bad file');toast('Invalid file',true);}};r.readAsText(file);}
+  function downloadOutput(){const d=outputArea.value||inputArea.value;if(!d.trim()){toast('Nothing to download',true);return;}try{JSON.parse(d);}catch(e){toast('Output is not valid JSON',true);return;}const b=new Blob([d],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='data_'+Date.now()+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('Downloaded!');}
+  function copyOutput(){const t=outputArea.value;if(!t){toast('Output is empty',true);return;}navigator.clipboard.writeText(t).then(()=>toast('Copied!')).catch(()=>toast('Copy failed',true));}
+
+  // ---------- tree ----------
+  function renderTree(){
+    let obj;try{obj=parseInput();}catch(e){treeView.innerHTML=`<div style="color:var(--danger)">${escapeHtml(e.message)}</div>`;return;}
+    function node(val,key,depth){
+      const ind='  '.repeat(depth);
+      const kh=key!==null?`<span class="tree-key">"${escapeHtml(String(key))}"</span><span class="tree-brace">: </span>`:'';
+      if(val===null)return ind+kh+`<span class="tree-null">null</span>`;
+      if(typeof val==='string')return ind+kh+`<span class="tree-str">"${escapeHtml(val)}"</span>`;
+      if(typeof val==='number')return ind+kh+`<span class="tree-num">${val}</span>`;
+      if(typeof val==='boolean')return ind+kh+`<span class="tree-bool">${val}</span>`;
+      if(Array.isArray(val)){
+        if(!val.length)return ind+kh+'<span class="tree-brace">[]</span>';
+        const id='a_'+Math.random().toString(36).slice(2,8);
+        const ch=val.map((v,i)=>node(v,i,depth+1)).join('\n');
+        return ind+kh+`<span class="tree-toggle" data-toggle="${id}">▼</span><span class="tree-brace">[</span>\n<span id="${id}">${ch}</span>\n`+ind+'<span class="tree-brace">]</span>';
+      }
+      if(typeof val==='object'){
+        const keys=Object.keys(val);
+        if(!keys.length)return ind+kh+'<span class="tree-brace">{}</span>';
+        const id='o_'+Math.random().toString(36).slice(2,8);
+        const ch=keys.map(k=>node(val[k],k,depth+1)).join('\n');
+        return ind+kh+`<span class="tree-toggle" data-toggle="${id}">▼</span><span class="tree-brace">{</span>\n<span id="${id}">${ch}</span>\n`+ind+'<span class="tree-brace">}</span>';
+      }
+      return ind+kh+escapeHtml(String(val));
+    }
+    try{
+      treeView.innerHTML=node(obj,null,0);
+      treeView.querySelectorAll('.tree-toggle').forEach(el=>{
+        el.addEventListener('click',()=>{
+          const t=document.getElementById(el.dataset.toggle);if(!t)return;
+          const h=t.style.display==='none';t.style.display=h?'block':'none';
+          el.textContent=h?'▼':'▶';
+        });
+      });
+    }catch(e){treeView.innerHTML=`<div style="color:var(--danger)">${escapeHtml(e.message)}</div>`;}
+  }
+
+  // ---------- diff ----------
+  function renderDiff(){
+    let a,b;
+    try{a=parseInput();}catch(e){diffView.innerHTML=`<div style="color:var(--danger)">Input: ${escapeHtml(e.message)}</div>`;return;}
+    const rawB=diffBInput.value.trim();
+    if(!rawB){diffView.innerHTML='<div style="color:var(--muted)">Enter a second JSON in the "Diff B" field ⬆️</div>';return;}
+    try{b=JSON.parse(rawB);}catch(e){diffView.innerHTML=`<div style="color:var(--danger)">Diff B: ${escapeHtml(e.message)}</div>`;return;}
+    const A=JSON.stringify(a,null,2).split('\n'),B=JSON.stringify(b,null,2).split('\n');
+    const n=A.length,m=B.length;
+    const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+    let i=0,j=0,html='';
+    while(i<n&&j<m){
+      if(A[i]===B[j]){html+=`<div class="diff-line diff-same">  ${escapeHtml(A[i])}</div>`;i++;j++;}
+      else if(dp[i+1][j]>=dp[i][j+1]){html+=`<div class="diff-line diff-del">- ${escapeHtml(A[i])}</div>`;i++;}
+      else{html+=`<div class="diff-line diff-add">+ ${escapeHtml(B[j])}</div>`;j++;}
+    }
+    while(i<n){html+=`<div class="diff-line diff-del">- ${escapeHtml(A[i])}</div>`;i++;}
+    while(j<m){html+=`<div class="diff-line diff-add">+ ${escapeHtml(B[j])}</div>`;j++;}
+    diffView.innerHTML=html||'<div style="color:var(--muted)">No differences</div>';
+  }
+
+  // ---------- csv ----------
+  function renderCSV(){
+    let obj;try{obj=parseInput();}catch(e){csvView.innerHTML=`<div style="color:var(--danger)">${escapeHtml(e.message)}</div>`;return;}
+    let arr=Array.isArray(obj)?obj:null;
+    if(!arr){for(const k of Object.keys(obj)){if(Array.isArray(obj[k])&&obj[k].length&&typeof obj[k][0]==='object'){arr=obj[k];break;}}}
+    if(!arr){csvView.innerHTML='<div style="color:var(--muted)">No array of objects found to build CSV.</div>';return;}
+    const keys=new Set();arr.forEach(r=>{if(r&&typeof r==='object')Object.keys(r).forEach(k=>keys.add(k));});
+    const cols=[...keys];
+    const esc=v=>{if(v==null)return'';if(typeof v==='object')return JSON.stringify(v);const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    const lines=[cols.map(esc).join(',')];
+    arr.forEach(r=>lines.push(cols.map(k=>esc(r?.[k])).join(',')));
+    csvView.textContent=lines.join('\n');
+  }
+
+  // ---------- jsonpath ----------
+  function jsonPath(obj,path){
+    if(!path||path==='$')return obj;
+    let p=path.replace(/^\$\.?/,'');
+    const parts=p.match(/[^.[\]]+|\[(\d+)\]/g)||[];
+    let cur=obj;
+    for(let part of parts){
+      if(part.startsWith('[')&&part.endsWith(']')){const idx=parseInt(part.slice(1,-1),10);if(!Array.isArray(cur))throw new Error('Not an array at '+part);cur=cur[idx];}
+      else{if(cur===null||typeof cur!=='object')throw new Error('Cannot access '+part);cur=cur[part];}
+      if(cur===undefined)throw new Error('Path not found: '+part);
+    }
+    return cur;
+  }
+  function runQuery(){
+    let obj;try{obj=parseInput();}catch(e){queryView.textContent='Error: '+e.message;return;}
+    const q=queryInput.value.trim();if(!q){queryView.textContent='Enter a query like: $.users[0].name';return;}
+    try{const res=jsonPath(obj,q);queryView.textContent=JSON.stringify(res,null,2);setStatus('valid','Query OK');}
+    catch(e){queryView.textContent='Error: '+e.message;setStatus('invalid','Query failed');}
+  }
+
+  // ---------- tabs ----------
+  function switchTab(tab){
+    currentTab=tab;
+    tabs.forEach(t=>{
+      const isActive = t.dataset.tab===tab;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', isActive);
+    });
+    outEditor.classList.add('hidden');treeView.classList.add('hidden');diffView.classList.add('hidden');
+    csvView.classList.add('hidden');queryView.classList.add('hidden');
+    if(tab==='editor')outEditor.classList.remove('hidden');
+    else if(tab==='tree'){treeView.classList.remove('hidden');renderTree();}
+    else if(tab==='diff'){diffView.classList.remove('hidden');renderDiff();}
+    else if(tab==='csv'){csvView.classList.remove('hidden');renderCSV();}
+    else if(tab==='query'){queryView.classList.remove('hidden');runQuery();}
+  }
+
+  // ---------- storage ----------
+  function saveToLocal(){if(!autoSaveChk.checked)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(LS_KEY,JSON.stringify({input:inputArea.value,indent:indentSelect.value,sortKeys:sortKeysChk.checked,diffB:diffBInput.value}));}catch(e){}},400);}
+  function loadFromLocal(){try{const raw=localStorage.getItem(LS_KEY);if(!raw)return;const d=JSON.parse(raw);if(d.input)inputArea.value=d.input;if(d.indent)indentSelect.value=d.indent;if(typeof d.sortKeys==='boolean')sortKeysChk.checked=d.sortKeys;if(d.diffB)diffBInput.value=d.diffB;}catch(e){}}
+  function pushHistory(t){try{let h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');h.unshift({t,ts:Date.now()});h=h.slice(0,20);localStorage.setItem(HISTORY_KEY,JSON.stringify(h));updateHistoryStats();}catch(e){}}
+  function updateHistoryStats(){try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');historyStats.textContent=`History: ${h.length}`;}catch(e){historyStats.textContent='History: 0';}}
+
+  // ---------- share ----------
+  function shareLink(){
+    const t=inputArea.value.trim()||outputArea.value.trim();
+    if(!t){toast('Nothing to share',true);return;}
+    try{JSON.parse(t);}catch(e){toast('Invalid JSON — cannot share',true);return;}
+    const enc=encodeURIComponent(btoa(unescape(encodeURIComponent(t))));
+    const url=location.origin+location.pathname+'#json='+enc;
+    shareUrl.value=url;shareModal.classList.add('show');
+    history.replaceState(null,'','#json='+enc);
+  }
+  function loadFromHash(){
+    const h=location.hash;if(!h.startsWith('#json='))return false;
+    try{const txt=decodeURIComponent(escape(atob(h.slice(6))));JSON.parse(txt);inputArea.value=txt;outputArea.value=txt;setStatus('valid','Loaded from link');return true;}catch(e){return false;}
+  }
+
+  // ---------- theme ----------
+  function applyTheme(theme){document.documentElement.setAttribute('data-theme',theme);themeBtn.textContent=theme==='dark'?'☀️':'🌙';localStorage.setItem(THEME_KEY,theme);}
+  function initTheme(){const saved=localStorage.getItem(THEME_KEY);if(saved)applyTheme(saved);else applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}
+
+  // ---------- wiring ----------
+  $('formatBtn').onclick=beautify;
+  $('minifyBtn').onclick=minify;
+  $('validateBtn').onclick=validate;
+  $('sortBtn').onclick=sortKeys;
+  $('dedupeBtn').onclick=dedupe;
+  $('clearBtn').onclick=clearAll;
+  $('sampleBtn').onclick=loadSample;
+  $('copyBtn').onclick=copyOutput;
+  $('downloadBtn').onclick=downloadOutput;
+  $('uploadBtn').onclick=()=>$('fileInput').click();
+  $('fileInput').onchange=e=>uploadFile(e.target.files[0]);
+  $('shareBtn').onclick=shareLink;
+  $('runQueryBtn').onclick=runQuery;
+  $('closeShareModal').onclick=()=>shareModal.classList.remove('show');
+  $('copyShareUrl').onclick=()=>navigator.clipboard.writeText(shareUrl.value).then(()=>toast('Link copied!')).catch(()=>toast('Copy failed',true));
+  shareModal.onclick=e=>{if(e.target===shareModal)shareModal.classList.remove('show');};
+  themeBtn.onclick=()=>{const c=document.documentElement.getAttribute('data-theme');applyTheme(c==='dark'?'light':'dark');};
+
+  inputArea.addEventListener('input',()=>{refreshEditor();saveToLocal();showError(null);});
+  inputArea.addEventListener('scroll',()=>{inputHighlight.scrollTop=inputArea.scrollTop;inputHighlight.scrollLeft=inputArea.scrollLeft;inputLines.scrollTop=inputArea.scrollTop;});
+  outputArea.addEventListener('scroll',()=>{outputHighlight.scrollTop=outputArea.scrollTop;outputHighlight.scrollLeft=outputArea.scrollLeft;outputLines.scrollTop=outputArea.scrollTop;});
+  outputArea.addEventListener('dblclick',function(){this.select();});
+  indentSelect.onchange=saveToLocal;
+  sortKeysChk.onchange=saveToLocal;
+  autoSaveChk.onchange=saveToLocal;
+  diffBInput.addEventListener('input',()=>{if(currentTab==='diff')renderDiff();saveToLocal();});
+  queryInput.addEventListener('keydown',e=>{if(e.key==='Enter')runQuery();});
+  tabs.forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+
+  document.addEventListener('keydown',e=>{
+    const mod=e.ctrlKey||e.metaKey;
+    if(mod&&e.key==='Enter'){e.preventDefault();beautify();}
+    else if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();downloadOutput();}
+    else if(mod&&e.shiftKey&&e.key.toLowerCase()==='c'){e.preventDefault();copyOutput();}
+  });
+
+  const inputPane=$('inputPane');
+  inputPane.addEventListener('dragover',e=>{e.preventDefault();inputPane.style.borderColor='var(--accent)';});
+  inputPane.addEventListener('dragleave',()=>{inputPane.style.borderColor='';});
+  inputPane.addEventListener('drop',e=>{e.preventDefault();inputPane.style.borderColor='';const f=e.dataTransfer.files[0];if(f)uploadFile(f);});
+
+  // ---------- init ----------
+  initTheme();
+  loadFromLocal();
+  if(!inputArea.value)inputArea.value='{\n  "hello": "world",\n  "numbers": [1, 2, 3],\n  "nested": { "ok": true }\n}';
+  if(!outputArea.value){try{outputArea.value=JSON.stringify(JSON.parse(inputArea.value),null,2);}catch(e){}}
+  updateHistoryStats();
+  loadFromHash();
+  refreshEditor();
+  setStatus('idle','Ready');
+
+  // smooth scroll for quick-nav links
+  document.querySelectorAll('.quick-nav a, a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',function(e){
+      const href=this.getAttribute('href');
+      if(href&&href.startsWith('#')&&href.length>1){
+        const target=document.querySelector(href);
+        if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

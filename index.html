@@ -331,6 +331,12 @@
         }
         .category-card-btn i { font-size: 1.8rem; color: var(--primary-blue); transition: 0.2s; }
         .category-card-btn:hover i { color: #fff; }
+        
+        /* ADDED TOP GAP TO MATCH GRID GAP */
+        main.container {
+            padding-top: 20px;
+        }
+
         @media (max-width: 900px) {
             .nav-links { display: none; }
             .btn-start { display: none; }
@@ -374,6 +380,11 @@
             .category-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
             .category-card-btn { padding: 15px 10px; font-size: 0.9rem; }
             .category-card-btn i { font-size: 1.4rem; }
+            
+            /* MOBILE TOP GAP OVERRIDE */
+            main.container {
+                padding-top: 15px;
+            }
         }
         .site-footer { background-color: #111827; color: #d1d5db; padding-top: 60px; margin-top: auto; }
         .footer-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; padding-bottom: 40px; }
@@ -901,7 +912,7 @@
                     <p>Check how your website looks on different screen sizes.</p>
                 </div>
             </a>
-            <a href="#" class="tool-card" data-category="dev">
+            <a href="/tools/json-formatter.html" class="tool-card" data-category="dev">
                 <div class="icon-box green"><i class="fa-solid fa-align-left"></i></div>
                 <div class="tool-content">
                     <span class="card-category-badge">Developer Tools</span>

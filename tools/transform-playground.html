@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSS 3D Transform Playground — Create, Rotate & Customize 3D Objects Online</title>
+<meta name="description" content="Free online CSS 3D Transform Playground. Experiment with rotate, translate, scale, skew and perspective. Generate CSS code in real time." />
+<style>
+  /* ============================================================
+     THEME VARIABLES
+     ============================================================ */
+  :root {
+    --bg: #ffffff;
+    --fg: #111;
+    --panel: #f6f6f6;
+    --border: #ccc;
+    --accent: blue;
+    --cube-w: 100px;
+    --cube-h: 100px;
+    --cube-d: 50px;
+    --muted: #555;
+  }
+  body.dark {
+    --bg: #15171b;
+    --fg: #e8e8e8;
+    --panel: #1f2229;
+    --border: #444;
+    --accent: #6ea8ff;
+    --muted: #aaa;
+  }
+
+  /* ============================================================
+     GLOBAL RESET
+     ============================================================ */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Inter, "system-ui", "Segoe UI", Roboto, Oxygen, Ubuntu,
+      Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+    transition: background 0.2s, color 0.2s;
+    line-height: 1.65;
+  }
+
+  /* ============================================================
+     PAGE HEADER
+     ============================================================ */
+  .pageHeader {
+    text-align: center;
+    max-width: 960px;
+    margin: 0 auto 14px;
+    padding: 4px 8px;
+  }
+  .pageHeader h1 {
+    font-size: 1.55rem;
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .pageHeader p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* ============================================================
+     TOOL STYLES
+     ============================================================ */
+  fieldset { margin: 0; border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+  legend { font-weight: bold; padding: 0 4px; }
+  .topBar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 8px; padding: 8px; background: var(--panel);
+    border-radius: 6px; border: 1px solid var(--border);
+  }
+  .topBar button, .topBar select, .topBar label { font-size: 13px; }
+  #fieldsetSection {
+    display: flex; flex-wrap: wrap; align-items: start; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .transformFieldset { margin: 0; }
+  .controlsContainer { display: flex; flex-direction: column; align-items: start; gap: 4px; }
+  .controlsContainer > div { display: flex; flex-direction: row; align-items: center; gap: 4px; }
+  .controlsContainer > div > label {
+    display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 0;
+  }
+  .controlsContainer > div > label > span:first-child { min-width: 4.5em; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; outline: none;
+    width: 120px; height: 0.8em; border-radius: 0.8em; overflow: hidden;
+    background: var(--bg); box-shadow: inset 0 0 5px rgba(0,0,0,0.6);
+    opacity: 0.8; transition: opacity 0.2s;
+  }
+  input[type="range"]:hover { opacity: 1; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 1.2em; height: 1.2em; border-radius: 50%;
+    border: 0.01em solid #444; cursor: pointer; background-color: white;
+    box-shadow: inset 0 0 2px rgba(0,0,0,1), -407px 0 0 400px #333;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 1.2em; height: 1.2em; border-radius: 50%;
+    border: 0.01em solid #444; cursor: pointer; background-color: white;
+  }
+  input[type="number"] {
+    width: 4.5em; font-size: 12px; padding: 1px 2px;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  output {
+    width: 3.2em; font-variant-numeric: tabular-nums; font-size: 12px;
+    display: inline-block;
+  }
+  button {
+    font-size: 14px; border-radius: 50%; border: 1px solid var(--border);
+    padding: 0; width: 24px; height: 24px; cursor: pointer;
+    background: var(--bg); color: var(--fg);
+  }
+  button.resetSectionButton { width: 20px; height: 20px; font-size: 12px; }
+  button.axisReset { width: 18px; height: 18px; font-size: 10px; margin-left: 2px; }
+  button:hover { background: var(--panel); }
+  .btn-wide { border-radius: 4px; width: auto; height: auto; padding: 4px 10px; font-size: 13px; }
+  #outputSection {
+    width: 100%; min-height: 460px;
+    background: linear-gradient(skyblue, khaki);
+    display: flex; justify-content: center; align-items: center;
+    position: relative; overflow: clip; border-radius: 6px; touch-action: none;
+  }
+  body.dark #outputSection { background: linear-gradient(#1a2540, #2b2a1f); }
+  #outputContainer {
+    position: absolute; width: 100%; height: 100%;
+    perspective: 200px;
+    display: flex; justify-content: center; align-items: center;
+    transform-style: preserve-3d; pointer-events: none;
+  }
+  #z0 {
+    width: 50px; height: 50px;
+    background: linear-gradient(to right bottom, rgb(223 223 223), rgb(190 190 190));
+    position: absolute; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: black; border-radius: 50%;
+    outline: 1px solid rgb(0 0 0 / 0.35);
+    pointer-events: all; user-select: none;
+  }
+  #perspectiveDot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background-color: rgb(240 0 0 / 0.7);
+    transform: translate(-50%, -50%);
+    position: absolute; pointer-events: none;
+  }
+  #cube {
+    transform-style: preserve-3d;
+    transition: transform 0.075s ease-out;
+    position: absolute; pointer-events: all; cursor: grab;
+  }
+  #cube.dragging { cursor: grabbing; transition: none; }
+  .face {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; backface-visibility: visible;
+    font-size: 60px; color: white; user-select: none;
+  }
+  #wireframe .face { background: transparent !important; border: 2px solid currentColor; }
+  #floor {
+    position: absolute; left: 50%; top: 60%;
+    width: 300px; height: 300px;
+    transform: translate(-50%, -50%) rotateX(80deg);
+    background-image:
+      linear-gradient(rgba(0,0,0,0.25) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.25) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none; display: none;
+  }
+  body.showFloor #floor { display: block; }
+  #axisHelper {
+    position: absolute; left: 50%; top: 50%;
+    width: 160px; height: 160px;
+    transform: translate(-50%, -50%);
+    pointer-events: none; display: none;
+  }
+  body.showAxis #axisHelper { display: block; }
+  .axisLine {
+    position: absolute; left: 50%; top: 50%;
+    transform-origin: 0 50%; height: 2px; width: 70px;
+  }
+  .axisX { background: red;   transform: translate(-50%,-50%) rotate(0deg); }
+  .axisY { background: green; transform: translate(-50%,-50%) rotate(-90deg); }
+  .axisZ { background: blue;  transform: translate(-50%,-50%) rotate(45deg); }
+  .axisLabel { position: absolute; font-size: 11px; font-weight: bold; }
+  #cssOutput {
+    width: 100%; min-height: 90px; max-height: 180px;
+    margin-top: 8px; padding: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.4;
+    background: var(--panel); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 6px;
+    white-space: pre; overflow: auto;
+  }
+  #matrixOutput {
+    width: 100%; margin-top: 6px; padding: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px; line-height: 1.4;
+    background: var(--panel); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 6px;
+    white-space: pre-wrap; overflow: auto;
+  }
+  .toggleLabel { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; }
+  select {
+    background: var(--bg); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px;
+    font-size: 13px;
+  }
+  .presetBar {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 8px; padding: 6px;
+    background: var(--panel); border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .presetBar .btn-wide { padding: 3px 10px; }
+
+  /* ============================================================
+     ARTICLE STYLES (Enhanced)
+     ============================================================ */
+  .articleWrap {
+    max-width: 900px;
+    margin: 36px auto 0;
+    padding: 0 4px;
+  }
+  .articleWrap > article {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  .articleWrap h2 {
+    font-size: 1.4rem;
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+    line-height: 1.3;
+  }
+  .articleWrap h2:first-of-type { margin-top: 0; }
+  .articleWrap h3 {
+    font-size: 1.1rem;
+    margin: 20px 0 8px;
+    line-height: 1.4;
+  }
+  .articleWrap p { margin: 10px 0; }
+  .articleWrap ul,
+  .articleWrap ol { margin: 10px 0; padding-left: 24px; }
+  .articleWrap li { margin: 5px 0; }
+  .articleWrap strong { color: var(--fg); }
+  .articleWrap code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    color: var(--accent);
+  }
+  .articleWrap pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+  }
+  .articleWrap pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--fg);
+  }
+  .articleWrap table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .articleWrap th,
+  .articleWrap td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .articleWrap th { background: var(--bg); font-weight: 600; }
+  .articleWrap tr:nth-child(even) td { background: var(--bg); }
+
+  /* Feature cards */
+  .featureGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .featureCard {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .featureCard:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  /* Yahan h4 ki jagah h3 kar diya hai */
+  .featureCard h3 {
+    margin: 0 0 6px;
+    font-size: 0.98rem;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .featureCard p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* FAQ accordion */
+  .faqItem {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 8px 0;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .faqItem summary {
+    cursor: pointer;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    list-style: none;
+    position: relative;
+    padding-right: 40px;
+  }
+  .faqItem summary::-webkit-details-marker { display: none; }
+  .faqItem summary::after {
+    content: "+";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.3rem;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .faqItem[open] summary::after {
+    content: "−";
+    transform: translateY(-50%) rotate(0deg);
+  }
+  .faqItem p {
+    padding: 0 16px 14px;
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  /* Callout box */
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--bg);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+    font-size: 0.93rem;
+  }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 700px) {
+    input[type="range"] { width: 80px; }
+    .controlsContainer > div > label > span:first-child { min-width: 3.5em; }
+    .articleWrap > article { padding: 16px; }
+    .pageHeader h1 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body class="showAxis">
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="pageHeader">
+  <h1>CSS 3D Transform Playground</h1>
+  <p>Create, rotate &amp; customize 3D objects online — generate CSS in real time.</p>
+</header>
+
+<!-- ============================================================
+     MAIN LANDMARK
+     ============================================================ -->
+<main id="main-content">
+
+  <!-- ============ TOOL (TOP) ============ -->
+  <div class="topBar">
+    <strong>3D Transform Playground</strong>
+    <button id="resetAllButton" class="btn-wide" aria-label="Reset all">↻ Reset all</button>
+    <label class="toggleLabel"><input type="checkbox" id="darkModeCheckbox" /> 🌙 Dark</label>
+    <label class="toggleLabel"><input type="checkbox" id="showFloorCheckbox" /> Floor grid</label>
+    <label class="toggleLabel"><input type="checkbox" id="showAxisCheckbox" checked /> Axis helper</label>
+    <label class="toggleLabel"><input type="checkbox" id="showFaceLabelsCheckbox" checked /> Face labels</label>
+    <label class="toggleLabel"><input type="checkbox" id="wireframeCheckbox" /> Wireframe</label>
+    <button id="copyCssButton" class="btn-wide">📋 Copy CSS</button>
+    <button id="exportButton" class="btn-wide">⬇ Export HTML</button>
+    <button id="syncUrlButton" class="btn-wide">🔗 Copy share URL</button>
+  </div>
+
+  <div class="presetBar" role="group" aria-label="Presets">
+    <span style="font-size:13px;align-self:center;"><strong>Presets:</strong></span>
+    <button class="btn-wide" data-preset="front">Front</button>
+    <button class="btn-wide" data-preset="isometric">Isometric</button>
+    <button class="btn-wide" data-preset="tilt">Tilt</button>
+    <button class="btn-wide" data-preset="big">Zoom in</button>
+    <button class="btn-wide" data-preset="skew">Skew</button>
+  </div>
+
+  <fieldset id="allTransformFieldset">
+    <legend>Transform settings <button id="resetAllButton2" aria-label="Reset all">↻</button></legend>
+    <section id="fieldsetSection">
+
+      <!-- TRANSLATION -->
+      <fieldset class="transformFieldset" data-section="translate">
+        <legend><span>Translation</span>
+          <button class="resetSectionButton" aria-label="Reset translation">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span id="translateXLabel">X</span>
+              <input type="range" min="-200" max="200" value="0" data-default="0" id="translateXRange" aria-labelledby="translateXLabel" />
+              <input type="number" id="translateXNumber" step="1" aria-label="translateX number" />
+            </label>
+            <output id="translateXOutput" for="translateXRange"></output>
+            <button class="axisReset" data-target="translateXRange" aria-label="Reset translateX">↻</button>
+          </div>
+          <div>
+            <label><span id="translateYLabel">Y</span>
+              <input type="range" min="-200" max="200" value="0" data-default="0" id="translateYRange" aria-labelledby="translateYLabel" />
+              <input type="number" id="translateYNumber" step="1" aria-label="translateY number" />
+            </label>
+            <output id="translateYOutput" for="translateYRange"></output>
+            <button class="axisReset" data-target="translateYRange" aria-label="Reset translateY">↻</button>
+          </div>
+          <div>
+            <label><span id="translateZLabel">Z</span>
+              <input type="range" min="-200" max="200" value="0" data-default="0" id="translateZRange" aria-labelledby="translateZLabel" />
+              <input type="number" id="translateZNumber" step="1" aria-label="translateZ number" />
+            </label>
+            <output id="translateZOutput" for="translateZRange"></output>
+            <button class="axisReset" data-target="translateZRange" aria-label="Reset translateZ">↻</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ROTATION -->
+      <fieldset class="transformFieldset" data-section="rotate">
+        <legend><span>Rotation</span>
+          <button class="resetSectionButton" aria-label="Reset rotation">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span id="rotateXLabel">X</span>
+              <input type="range" min="-360" max="360" value="0" data-default="0" id="rotateXRange" aria-labelledby="rotateXLabel" />
+              <input type="number" id="rotateXNumber" step="1" aria-label="rotateX number" />
+            </label>
+            <output id="rotateXOutput" for="rotateXRange"></output>
+            <button class="axisReset" data-target="rotateXRange" aria-label="Reset rotateX">↻</button>
+          </div>
+          <div>
+            <label><span id="rotateYLabel">Y</span>
+              <input type="range" min="-360" max="360" value="0" data-default="0" id="rotateYRange" aria-labelledby="rotateYLabel" />
+              <input type="number" id="rotateYNumber" step="1" aria-label="rotateY number" />
+            </label>
+            <output id="rotateYOutput" for="rotateYRange"></output>
+            <button class="axisReset" data-target="rotateYRange" aria-label="Reset rotateY">↻</button>
+          </div>
+          <div>
+            <label><span id="rotateZLabel">Z</span>
+              <input type="range" min="-360" max="360" value="0" data-default="0" id="rotateZRange" aria-labelledby="rotateZLabel" />
+              <input type="number" id="rotateZNumber" step="1" aria-label="rotateZ number" />
+            </label>
+            <output id="rotateZOutput" for="rotateZRange"></output>
+            <button class="axisReset" data-target="rotateZRange" aria-label="Reset rotateZ">↻</button>
+          </div>
+          <div>
+            <label><span id="rotate3dLabel">rotate3d</span>
+              <input type="range" min="0" max="360" value="0" data-default="0" id="rotate3dAngleRange" aria-labelledby="rotate3dLabel" />
+              <input type="number" id="rotate3dAngleNumber" step="1" aria-label="rotate3d angle number" />
+              <output id="rotate3dAngleOutput" for="rotate3dAngleRange"></output>
+            </label>
+          </div>
+          <div>
+            <label><span>axis x</span>
+              <input type="number" id="rotate3dXNumber" step="0.1" value="1" />
+              <span>y</span><input type="number" id="rotate3dYNumber" step="0.1" value="0" />
+              <span>z</span><input type="number" id="rotate3dZNumber" step="0.1" value="1" />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- SCALE -->
+      <fieldset class="transformFieldset" data-section="scale">
+        <legend><span>Scale</span>
+          <button class="resetSectionButton" aria-label="Reset scale">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span id="scaleXLabel">X</span>
+              <input type="range" min="0.1" max="3" value="1" data-default="1" step="0.05" id="scaleXRange" aria-labelledby="scaleXLabel" />
+              <input type="number" id="scaleXNumber" step="0.05" aria-label="scaleX number" />
+            </label>
+            <output id="scaleXOutput" for="scaleXRange"></output>
+            <button class="axisReset" data-target="scaleXRange" aria-label="Reset scaleX">↻</button>
+          </div>
+          <div>
+            <label><span id="scaleYLabel">Y</span>
+              <input type="range" min="0.1" max="3" value="1" data-default="1" step="0.05" id="scaleYRange" aria-labelledby="scaleYLabel" />
+              <input type="number" id="scaleYNumber" step="0.05" aria-label="scaleY number" />
+            </label>
+            <output id="scaleYOutput" for="scaleYRange"></output>
+            <button class="axisReset" data-target="scaleYRange" aria-label="Reset scaleY">↻</button>
+          </div>
+          <div>
+            <label><span id="scaleZLabel">Z</span>
+              <input type="range" min="0.1" max="3" value="1" data-default="1" step="0.05" id="scaleZRange" aria-labelledby="scaleZLabel" />
+              <input type="number" id="scaleZNumber" step="0.05" aria-label="scaleZ number" />
+            </label>
+            <output id="scaleZOutput" for="scaleZRange"></output>
+            <button class="axisReset" data-target="scaleZRange" aria-label="Reset scaleZ">↻</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- SKEW -->
+      <fieldset class="transformFieldset" data-section="skew">
+        <legend><span>Skew</span>
+          <button class="resetSectionButton" aria-label="Reset skew">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span id="skewXLabel">X</span>
+              <input type="range" min="-90" max="90" value="0" data-default="0" step="1" id="skewXRange" aria-labelledby="skewXLabel" />
+              <input type="number" id="skewXNumber" step="1" aria-label="skewX number" />
+            </label>
+            <output id="skewXOutput" for="skewXRange"></output>
+            <button class="axisReset" data-target="skewXRange" aria-label="Reset skewX">↻</button>
+          </div>
+          <div>
+            <label><span id="skewYLabel">Y</span>
+              <input type="range" min="-90" max="90" value="0" data-default="0" step="1" id="skewYRange" aria-labelledby="skewYLabel" />
+              <input type="number" id="skewYNumber" step="1" aria-label="skewY number" />
+            </label>
+            <output id="skewYOutput" for="skewYRange"></output>
+            <button class="axisReset" data-target="skewYRange" aria-label="Reset skewY">↻</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- TRANSFORM ORIGIN -->
+      <fieldset class="transformFieldset" data-section="origin">
+        <legend><span>transform-origin</span>
+          <button class="resetSectionButton" aria-label="Reset origin">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span id="originXLabel">X %</span>
+              <input type="range" min="0" max="100" value="50" data-default="50" step="1" id="originXRange" aria-labelledby="originXLabel" />
+              <input type="number" id="originXNumber" step="1" aria-label="originX number" />
+            </label>
+            <output id="originXOutput" for="originXRange"></output>
+            <button class="axisReset" data-target="originXRange" aria-label="Reset originX">↻</button>
+          </div>
+          <div>
+            <label><span id="originYLabel">Y %</span>
+              <input type="range" min="0" max="100" value="50" data-default="50" step="1" id="originYRange" aria-labelledby="originYLabel" />
+              <input type="number" id="originYNumber" step="1" aria-label="originY number" />
+            </label>
+            <output id="originYOutput" for="originYRange"></output>
+            <button class="axisReset" data-target="originYRange" aria-label="Reset originY">↻</button>
+          </div>
+          <div>
+            <label><span id="originZLabel">Z px</span>
+              <input type="range" min="-100" max="100" value="0" data-default="0" step="1" id="originZRange" aria-labelledby="originZLabel" />
+              <input type="number" id="originZNumber" step="1" aria-label="originZ number" />
+            </label>
+            <output id="originZOutput" for="originZRange"></output>
+            <button class="axisReset" data-target="originZRange" aria-label="Reset originZ">↻</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- CONTAINER PERSPECTIVE -->
+      <fieldset class="transformFieldset" data-section="perspective">
+        <legend><span>Container Perspective</span>
+          <button class="resetSectionButton" aria-label="Reset perspective">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span id="perspectiveLabel"><code>perspective</code></span>
+              <input type="range" min="75" max="1000" value="200" data-default="200" step="1" id="perspectiveRange" aria-labelledby="perspectiveLabel" />
+              <input type="number" id="perspectiveNumber" step="1" aria-label="perspective number" />
+            </label>
+            <output id="perspectiveOutput" for="perspectiveRange"></output>
+            <button class="axisReset" data-target="perspectiveRange" aria-label="Reset perspective">↻</button>
+          </div>
+          <div>
+            <label class="toggleLabel"><input type="checkbox" id="perspectiveEnabledCheckbox" checked /> enable perspective</label>
+          </div>
+          <div>
+            <label><span id="perspectiveOriginXLabel"><code>perspective-origin</code> X %</span>
+              <input type="range" min="0" max="100" value="50" data-default="50" step="1" id="perspectiveOriginXRange" aria-labelledby="perspectiveOriginXLabel" />
+              <input type="number" id="perspectiveOriginXNumber" step="1" aria-label="perspective origin X number" />
+            </label>
+            <output id="perspectiveOriginXOutput" for="perspectiveOriginXRange"></output>
+            <button class="axisReset" data-target="perspectiveOriginXRange" aria-label="Reset perspective origin X">↻</button>
+          </div>
+          <div>
+            <label><span id="perspectiveOriginYLabel"><code>perspective-origin</code> Y %</span>
+              <input type="range" min="0" max="100" value="50" data-default="50" step="1" id="perspectiveOriginYRange" aria-labelledby="perspectiveOriginYLabel" />
+              <input type="number" id="perspectiveOriginYNumber" step="1" aria-label="perspective origin Y number" />
+            </label>
+            <output id="perspectiveOriginYOutput" for="perspectiveOriginYRange"></output>
+            <button class="axisReset" data-target="perspectiveOriginYRange" aria-label="Reset perspective origin Y">↻</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- OTHER -->
+      <fieldset class="transformFieldset" data-section="other">
+        <legend><span>Other Properties</span>
+          <button class="resetSectionButton" aria-label="Reset other properties">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label class="toggleLabel"><span><code>backface-visibility</code> visible</span>
+              <input type="checkbox" checked data-default="checked" id="backfaceVisibilityCheckbox" />
+            </label>
+          </div>
+          <div>
+            <label class="toggleLabel"><span>preserve-3d on cube</span>
+              <input type="checkbox" checked data-default="checked" id="transformStyleCheckbox" />
+            </label>
+          </div>
+          <div>
+            <label class="toggleLabel"><span>will-change: transform</span>
+              <input type="checkbox" id="willChangeCheckbox" />
+            </label>
+          </div>
+          <div>
+            <label class="toggleLabel"><span>per-element perspective()</span>
+              <input type="checkbox" id="elementPerspectiveCheckbox" />
+            </label>
+          </div>
+          <div>
+            <label><span>snap 45°</span>
+              <input type="checkbox" id="snapCheckbox" />
+            </label>
+          </div>
+          <div>
+            <label><span>opacity</span>
+              <input type="range" min="0" max="1" step="0.05" value="1" data-default="1" id="opacityRange" />
+              <input type="number" id="opacityNumber" step="0.05" />
+              <output id="opacityOutput" for="opacityRange"></output>
+            </label>
+          </div>
+          <div>
+            <label><span>filter blur</span>
+              <input type="range" min="0" max="10" step="0.1" value="0" data-default="0" id="blurRange" />
+              <input type="number" id="blurNumber" step="0.1" />
+              <output id="blurOutput" for="blurRange"></output>
+            </label>
+          </div>
+          <div>
+            <label><span>mix-blend</span>
+              <select id="mixBlendSelect">
+                <option value="normal">normal</option>
+                <option value="multiply">multiply</option>
+                <option value="screen">screen</option>
+                <option value="overlay">overlay</option>
+                <option value="darken">darken</option>
+                <option value="lighten">lighten</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- CUBE SIZE -->
+      <fieldset class="transformFieldset" data-section="cubesize">
+        <legend><span>Cube size</span>
+          <button class="resetSectionButton" aria-label="Reset cube size">↻</button>
+        </legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span>W</span>
+              <input type="range" min="30" max="200" value="100" data-default="100" id="cubeWRange" />
+              <input type="number" id="cubeWNumber" step="1" />
+              <output id="cubeWOutput" for="cubeWRange"></output>
+            </label>
+          </div>
+          <div>
+            <label><span>H</span>
+              <input type="range" min="30" max="200" value="100" data-default="100" id="cubeHRange" />
+              <input type="number" id="cubeHNumber" step="1" />
+              <output id="cubeHOutput" for="cubeHRange"></output>
+            </label>
+          </div>
+          <div>
+            <label><span>D (translateZ)</span>
+              <input type="range" min="10" max="100" value="50" data-default="50" id="cubeDRange" />
+              <input type="number" id="cubeDNumber" step="1" />
+              <output id="cubeDOutput" for="cubeDRange"></output>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ANIMATION -->
+      <fieldset class="transformFieldset" data-section="animation">
+        <legend><span>Auto-spin animation</span></legend>
+        <div class="controlsContainer">
+          <div>
+            <label class="toggleLabel"><span>enable</span>
+              <input type="checkbox" id="spinCheckbox" />
+            </label>
+            <button class="btn-wide" id="spinPlayPauseBtn" style="border-radius:4px;width:auto;height:auto;padding:2px 10px;">⏸</button>
+          </div>
+          <div>
+            <label><span>speed</span>
+              <input type="range" min="1" max="10" step="0.5" value="3" data-default="3" id="spinSpeedRange" />
+              <output id="spinSpeedOutput" for="spinSpeedRange"></output>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- TRANSFORM ORDER -->
+      <fieldset class="transformFieldset" data-section="order">
+        <legend><span>Transform order</span></legend>
+        <div class="controlsContainer">
+          <div>
+            <label><span>order</span>
+              <select id="transformOrderSelect">
+                <option value="translate,rotate,scale,skew">translate → rotate → scale → skew</option>
+                <option value="rotate,translate,scale,skew">rotate → translate → scale → skew</option>
+                <option value="scale,rotate,translate,skew">scale → rotate → translate → skew</option>
+                <option value="skew,rotate,scale,translate">skew → rotate → scale → translate</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+    </section>
+  </fieldset>
+
+  <section id="outputSection" aria-label="3D preview">
+    <div id="floor"></div>
+    <div id="axisHelper">
+      <div class="axisLine axisX"></div>
+      <div class="axisLine axisY"></div>
+      <div class="axisLine axisZ"></div>
+      <span class="axisLabel" style="left:80%;top:50%;color:red;">X</span>
+      <span class="axisLabel" style="left:50%;top:8%;color:green;">Y</span>
+      <span class="axisLabel" style="left:78%;top:80%;color:blue;">Z</span>
+    </div>
+    <div id="outputContainer">
+      <div id="z0"><code>z:0px</code></div>
+      <div id="cube">
+        <div class="face front">1</div>
+        <div class="face back">2</div>
+        <div class="face right">3</div>
+        <div class="face left">4</div>
+        <div class="face top">5</div>
+        <div class="face bottom">6</div>
+      </div>
+    </div>
+    <div id="perspectiveDot"></div>
+  </section>
+
+  <div id="cssOutput" aria-live="polite"></div>
+  <div id="matrixOutput"></div>
+
+  <!-- ============ ARTICLE (BELOW) ============ -->
+  <div class="articleWrap">
+    <article>
+
+      <h2>CSS 3D Transform Playground – Create, Rotate and Customize 3D Objects Online</h2>
+
+      <p>Want to create stunning 3D effects using CSS without writing complicated code? A <strong>CSS 3D Transform Playground</strong> makes it easy to experiment with 3D transformations, rotate objects, adjust perspective, and generate CSS code in real time.</p>
+
+      <p>Whether you are a beginner learning CSS or an experienced frontend developer, this online CSS 3D Transform tool helps you understand and experiment with powerful CSS transformation properties directly in your browser.</p>
+
+      <h2>What Is a CSS 3D Transform Playground?</h2>
+
+      <p>A <strong>CSS 3D Transform Playground</strong> is an interactive online tool that allows users to experiment with CSS 3D transformation properties visually.</p>
+
+      <p>Instead of manually writing and testing CSS code, you can use sliders and controls to move, rotate, scale, and skew a 3D object. The tool displays changes instantly and generates the corresponding CSS code.</p>
+
+      <div class="callout">
+        💡 <strong>Tip:</strong> Drag the cube directly in the preview above to rotate it — the sliders update automatically.
+      </div>
+
+      <h2>Key Features</h2>
+
+      <div class="featureGrid">
+        <div class="featureCard"><h3>🎨 Live Cube Preview</h3><p>Rotate and explore different angles with drag or sliders.</p></div>
+        <div class="featureCard"><h3>↔️ Translation</h3><p>Move along X, Y, Z axes with pixel precision.</p></div>
+        <div class="featureCard"><h3>🔄 Rotation</h3><p>Use rotateX/Y/Z and rotate3d() for realistic motion.</p></div>
+        <div class="featureCard"><h3>🔍 Scale</h3><p>Resize independently on each axis with scale3d().</p></div>
+        <div class="featureCard"><h3>📐 Skew</h3><p>Apply skewX() and skewY() for angled distortion.</p></div>
+        <div class="featureCard"><h3>🎯 Transform Origin</h3><p>Control the pivot point for all transformations.</p></div>
+        <div class="featureCard"><h3>👁️ Perspective</h3><p>Adjust depth and viewing angle of your scene.</p></div>
+        <div class="featureCard"><h3>⚙️ Auto-Spin</h3><p>Watch continuous animation with adjustable speed.</p></div>
+        <div class="featureCard"><h3>📋 CSS Export</h3><p>Copy generated CSS instantly to your clipboard.</p></div>
+        <div class="featureCard"><h3>🔗 Share URL</h3><p>Save and share exact settings with one click.</p></div>
+        <div class="featureCard"><h3>🌙 Dark Mode</h3><p>Comfortable editing in low-light environments.</p></div>
+        <div class="featureCard"><h3>📦 Export HTML</h3><p>Download the whole playground as standalone file.</p></div>
+      </div>
+
+      <h2>Understanding CSS 3D Transform Properties</h2>
+
+      <p>CSS provides several transformation properties that help developers create 3D effects without using external graphics software.</p>
+
+      <table>
+        <thead>
+          <tr><th>CSS Property</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transform</code></td><td>Applies transformations to an element</td></tr>
+          <tr><td><code>translate3d()</code></td><td>Moves an element in 3D space</td></tr>
+          <tr><td><code>rotateX()</code></td><td>Rotates around the X-axis</td></tr>
+          <tr><td><code>rotateY()</code></td><td>Rotates around the Y-axis</td></tr>
+          <tr><td><code>rotateZ()</code></td><td>Rotates around the Z-axis</td></tr>
+          <tr><td><code>scale3d()</code></td><td>Changes the size in 3D</td></tr>
+          <tr><td><code>perspective</code></td><td>Controls the depth of a 3D scene</td></tr>
+          <tr><td><code>transform-origin</code></td><td>Defines the transformation origin</td></tr>
+          <tr><td><code>transform-style</code></td><td>Controls 3D child rendering</td></tr>
+          <tr><td><code>backface-visibility</code></td><td>Controls visibility of the back face</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Example CSS for a 3D Cube</h2>
+
+      <pre><code>.scene {
+  perspective: 800px;
+  perspective-origin: 50% 50%;
+}
+
+.cube {
+  width: 120px;
+  height: 120px;
+  transform-style: preserve-3d;
+  transform: rotateX(-25deg) rotateY(35deg) translateZ(40px);
+  transition: transform 0.3s ease-out;
+}
+
+.cube:hover {
+  transform: rotateX(0deg) rotateY(0deg) translateZ(60px)
+             scale3d(1.1, 1.1, 1.1);
+}
+
+.cube .face {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  background: rgba(0, 128, 255, 0.85);
+  border: 1px solid #fff;
+  backface-visibility: visible;
+}
+
+.cube .front  { transform: translateZ(60px); }
+.cube .back   { transform: rotateY(180deg) translateZ(60px); }
+.cube .right  { transform: rotateY(90deg)  translateZ(60px); }
+.cube .left   { transform: rotateY(-90deg) translateZ(60px); }
+.cube .top    { transform: rotateX(90deg)  translateZ(60px); }
+.cube .bottom { transform: rotateX(-90deg) translateZ(60px); }</code></pre>
+
+      <h2>How to Use the Playground</h2>
+
+      <ol>
+        <li>Explore the live 3D cube preview above.</li>
+        <li>Adjust translation sliders to move the cube.</li>
+        <li>Change rotation values to rotate the cube.</li>
+        <li>Experiment with scale and skew settings.</li>
+        <li>Adjust perspective to create realistic depth.</li>
+        <li>Try different presets to explore new effects.</li>
+        <li>Enable auto-spin to see continuous animation.</li>
+        <li>Click <em>Copy CSS</em> and use it in your project.</li>
+      </ol>
+
+      <h2>Who Can Use This Tool?</h2>
+
+      <ul>
+        <li><strong>Frontend Developers:</strong> Experiment with CSS transformations and animations.</li>
+        <li><strong>Web Designers:</strong> Create interesting 3D visual effects.</li>
+        <li><strong>CSS Beginners:</strong> Learn CSS transform properties through practical examples.</li>
+        <li><strong>Students:</strong> Understand 3D transformations visually.</li>
+        <li><strong>UI/UX Designers:</strong> Explore creative interface animations.</li>
+        <li><strong>Coding Enthusiasts:</strong> Test different CSS effects without building everything from scratch.</li>
+      </ul>
+
+      <h2>Benefits of Using an Online CSS 3D Transform Tool</h2>
+
+      <ul>
+        <li>Saves time during CSS development.</li>
+        <li>Helps visualize complex transformations.</li>
+        <li>Makes learning CSS easier.</li>
+        <li>Generates CSS code automatically.</li>
+        <li>Allows real-time experimentation.</li>
+        <li>Works directly in a web browser.</li>
+        <li>Helps developers understand 3D coordinate systems.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions (FAQs)</h2>
+
+      <details class="faqItem">
+        <summary>1. What is a CSS 3D Transform Playground?</summary>
+        <p>An online tool that allows users to experiment with CSS 3D transformations and preview changes in real time.</p>
+      </details>
+      <details class="faqItem">
+        <summary>2. Can I generate CSS code using this tool?</summary>
+        <p>Yes. The tool automatically generates CSS code based on your transformation settings. Copy it and use it in your projects.</p>
+      </details>
+      <details class="faqItem">
+        <summary>3. Is this CSS 3D Transform tool free?</summary>
+        <p>Yes, you can use the playground without paying for access.</p>
+      </details>
+      <details class="faqItem">
+        <summary>4. Do I need coding knowledge to use this tool?</summary>
+        <p>No. Beginners can use sliders, buttons, and presets to experiment with 3D transformations.</p>
+      </details>
+      <details class="faqItem">
+        <summary>5. What is the difference between CSS 2D and 3D transforms?</summary>
+        <p>CSS 2D transforms work along the X and Y axes, while CSS 3D transforms add a Z-axis to create depth.</p>
+      </details>
+      <details class="faqItem">
+        <summary>6. Can I use generated CSS in my website?</summary>
+        <p>Yes. Copy the generated CSS and integrate it into your HTML and CSS projects.</p>
+      </details>
+      <details class="faqItem">
+        <summary>7. Does the tool support mobile devices?</summary>
+        <p>Yes. The interface is responsive and works on smaller screens.</p>
+      </details>
+
+      <h2>Conclusion</h2>
+
+      <p>The <strong>CSS 3D Transform Playground</strong> is a useful tool for anyone who wants to explore CSS 3D transformations without manually writing every CSS property.</p>
+
+      <p>From rotating cubes and adjusting perspective to generating CSS code and testing animation effects, this tool makes experimenting with CSS easier and more interactive.</p>
+
+      <p>Explore more free online developer tools with <strong>Deep Mega Tools</strong>.</p>
+
+    </article>
+  </div>
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer style="text-align:center;padding:20px 8px;font-size:13px;color:var(--muted);">
+  © CSS 3D Transform Playground · Built with vanilla HTML, CSS &amp; JS
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+
+  const allTransformFieldset = $("allTransformFieldset");
+  const cube = $("cube");
+  const outputContainer = $("outputContainer");
+  const perspectiveDot = $("perspectiveDot");
+  const cssOutput = $("cssOutput");
+  const matrixOutput = $("matrixOutput");
+
+  const PAIRS = [
+    ["translateX", "translateXRange", "translateXNumber", "translateXOutput", "px"],
+    ["translateY", "translateYRange", "translateYNumber", "translateYOutput", "px"],
+    ["translateZ", "translateZRange", "translateZNumber", "translateZOutput", "px"],
+    ["rotateX", "rotateXRange", "rotateXNumber", "rotateXOutput", "deg"],
+    ["rotateY", "rotateYRange", "rotateYNumber", "rotateYOutput", "deg"],
+    ["rotateZ", "rotateZRange", "rotateZNumber", "rotateZOutput", "deg"],
+    ["rotate3dAngle", "rotate3dAngleRange", "rotate3dAngleNumber", "rotate3dAngleOutput", "deg"],
+    ["scaleX", "scaleXRange", "scaleXNumber", "scaleXOutput", "x"],
+    ["scaleY", "scaleYRange", "scaleYNumber", "scaleYOutput", "x"],
+    ["scaleZ", "scaleZRange", "scaleZNumber", "scaleZOutput", "x"],
+    ["skewX", "skewXRange", "skewXNumber", "skewXOutput", "deg"],
+    ["skewY", "skewYRange", "skewYNumber", "skewYOutput", "deg"],
+    ["originX", "originXRange", "originXNumber", "originXOutput", "%"],
+    ["originY", "originYRange", "originYNumber", "originYOutput", "%"],
+    ["originZ", "originZRange", "originZNumber", "originZOutput", "px"],
+    ["perspective", "perspectiveRange", "perspectiveNumber", "perspectiveOutput", "px"],
+    ["perspectiveOriginX", "perspectiveOriginXRange", "perspectiveOriginXNumber", "perspectiveOriginXOutput", "%"],
+    ["perspectiveOriginY", "perspectiveOriginYRange", "perspectiveOriginYNumber", "perspectiveOriginYOutput", "%"],
+    ["opacity", "opacityRange", "opacityNumber", "opacityOutput", ""],
+    ["blur", "blurRange", "blurNumber", "blurOutput", "px"],
+    ["cubeW", "cubeWRange", "cubeWNumber", "cubeWOutput", "px"],
+    ["cubeH", "cubeHRange", "cubeHNumber", "cubeHOutput", "px"],
+    ["cubeD", "cubeDRange", "cubeDNumber", "cubeDOutput", "px"],
+    ["spinSpeed", "spinSpeedRange", null, "spinSpeedOutput", "x"],
+  ];
+
+  const R = {}, N = {}, O = {};
+  PAIRS.forEach(([name, rid, nid, oid, unit]) => {
+    R[name] = $(rid);
+    if (nid) N[name] = $(nid);
+    O[name] = $(oid);
+    R[name].dataset.unit = unit;
+  });
+
+  const rotate3dX = $("rotate3dXNumber");
+  const rotate3dY = $("rotate3dYNumber");
+  const rotate3dZ = $("rotate3dZNumber");
+
+  const backfaceVisibilityCheckbox = $("backfaceVisibilityCheckbox");
+  const transformStyleCheckbox = $("transformStyleCheckbox");
+  const willChangeCheckbox = $("willChangeCheckbox");
+  const elementPerspectiveCheckbox = $("elementPerspectiveCheckbox");
+  const snapCheckbox = $("snapCheckbox");
+  const perspectiveEnabledCheckbox = $("perspectiveEnabledCheckbox");
+  const mixBlendSelect = $("mixBlendSelect");
+  const transformOrderSelect = $("transformOrderSelect");
+  const spinCheckbox = $("spinCheckbox");
+  const spinPlayPauseBtn = $("spinPlayPauseBtn");
+
+  const darkModeCheckbox = $("darkModeCheckbox");
+  const showFloorCheckbox = $("showFloorCheckbox");
+  const showAxisCheckbox = $("showAxisCheckbox");
+  const showFaceLabelsCheckbox = $("showFaceLabelsCheckbox");
+  const wireframeCheckbox = $("wireframeCheckbox");
+
+  const faces = cube.querySelectorAll(".face");
+
+  const state = {
+    spinning: false, spinPaused: false,
+    spinAngle: { x: 0, y: 0, z: 0 },
+    spinRAF: null, lastTime: 0, drag: null,
+  };
+
+  const num = (el) => parseFloat(el.value);
+  const fmt = (v, unit) => {
+    if (unit === "x") return `${parseFloat(v).toFixed(2)}x`;
+    if (unit === "%") return `${Math.round(v)}%`;
+    if (unit === "px") return `${Math.round(v)}px`;
+    if (unit === "deg") return `${Math.round(v)}°`;
+    return `${v}`;
+  };
+
+  const setOutput = (name) => {
+    const unit = R[name].dataset.unit;
+    O[name].textContent = fmt(num(R[name]), unit);
+    if (N[name] && document.activeElement !== N[name]) N[name].value = num(R[name]);
+  };
+  const syncFromRange = (name) => {
+    if (N[name]) N[name].value = num(R[name]);
+    setOutput(name);
+  };
+  const snapValue = (v) => snapCheckbox.checked ? Math.round(v / 45) * 45 : v;
+
+  const resetInput = (el) => {
+    if (!el) return;
+    const def = el.getAttribute("data-default");
+    if (el.type === "checkbox") el.checked = def === "checked";
+    else el.value = def ?? "0";
+  };
+  const resetContainer = (root) => {
+    root.querySelectorAll("input, select").forEach((el) => {
+      if (el.type === "checkbox" || el.tagName === "SELECT") return;
+      resetInput(el);
+    });
+  };
+
+  const buildTransform = () => {
+    const tx = R.translateX.value + "px";
+    const ty = R.translateY.value + "px";
+    const tz = R.translateZ.value + "px";
+    const rx = snapValue(num(R.rotateX)) + "deg";
+    const ry = snapValue(num(R.rotateY)) + "deg";
+    const rz = snapValue(num(R.rotateZ)) + "deg";
+    const r3d = `rotate3d(${num(rotate3dX) || 0}, ${num(rotate3dY) || 0}, ${num(rotate3dZ) || 0}, ${R.rotate3dAngle.value}deg)`;
+    const sx = R.scaleX.value, sy = R.scaleY.value, sz = R.scaleZ.value;
+    const skx = R.skewX.value + "deg";
+    const sky = R.skewY.value + "deg";
+
+    const parts = {
+      translate: `translate3d(${tx}, ${ty}, ${tz})`,
+      rotate: `rotateX(${rx}) rotateY(${ry}) rotateZ(${rz}) ${r3d}`,
+      scale: `scale3d(${sx}, ${sy}, ${sz})`,
+      skew: `skewX(${skx}) skewY(${sky})`,
+    };
+    const order = transformOrderSelect.value.split(",");
+    let s = order.map((k) => parts[k]).join(" ");
+    if (elementPerspectiveCheckbox.checked) s = `perspective(${R.perspective.value}px) ` + s;
+    if (state.spinning && !state.spinPaused) {
+      s += ` rotateX(${state.spinAngle.x}deg) rotateY(${state.spinAngle.y}deg) rotateZ(${state.spinAngle.z}deg)`;
+    }
+    return s;
+  };
+
+  const updateTransform = () => {
+    PAIRS.forEach(([name]) => setOutput(name));
+    const w = R.cubeW.value, h = R.cubeH.value, d = R.cubeD.value;
+    cube.style.width = w + "px";
+    cube.style.height = h + "px";
+    faces.forEach((f) => { f.style.width = w + "px"; f.style.height = h + "px"; });
+    document.documentElement.style.setProperty("--cube-w", w + "px");
+    document.documentElement.style.setProperty("--cube-h", h + "px");
+    document.documentElement.style.setProperty("--cube-d", d + "px");
+    cube.querySelector(".front").style.transform  = `translateZ(${d/2}px)`;
+    cube.querySelector(".back").style.transform   = `rotateY(180deg) translateZ(${d/2}px)`;
+    cube.querySelector(".right").style.transform  = `rotateY(90deg) translateZ(${w/2}px)`;
+    cube.querySelector(".left").style.transform   = `rotateY(-90deg) translateZ(${w/2}px)`;
+    cube.querySelector(".top").style.transform    = `rotateX(90deg) translateZ(${h/2}px)`;
+    cube.querySelector(".bottom").style.transform = `rotateX(-90deg) translateZ(${h/2}px)`;
+
+    cube.style.transform = buildTransform();
+    cube.style.transformOrigin = `${R.originX.value}% ${R.originY.value}% ${R.originZ.value}px`;
+    cube.style.backfaceVisibility = backfaceVisibilityCheckbox.checked ? "visible" : "hidden";
+    cube.style.transformStyle = transformStyleCheckbox.checked ? "preserve-3d" : "flat";
+    cube.style.willChange = willChangeCheckbox.checked ? "transform" : "auto";
+    cube.style.opacity = R.opacity.value;
+    cube.style.filter = `blur(${R.blur.value}px)`;
+    cube.style.mixBlendMode = mixBlendSelect.value;
+
+    if (perspectiveEnabledCheckbox.checked) {
+      outputContainer.style.perspective = `${R.perspective.value}px`;
+      outputContainer.style.perspectiveOrigin = `${R.perspectiveOriginX.value}% ${R.perspectiveOriginY.value}%`;
+      perspectiveDot.style.display = "block";
+    } else {
+      outputContainer.style.perspective = "none";
+      perspectiveDot.style.display = "none";
+    }
+    perspectiveDot.style.top = `${R.perspectiveOriginY.value}%`;
+    perspectiveDot.style.left = `${R.perspectiveOriginX.value}%`;
+
+    faces.forEach((f) => { f.style.fontSize = showFaceLabelsCheckbox.checked ? "60px" : "0"; });
+
+    document.body.classList.toggle("showAxis", showAxisCheckbox.checked);
+    document.body.classList.toggle("showFloor", showFloorCheckbox.checked);
+    document.body.classList.toggle("dark", darkModeCheckbox.checked);
+
+    renderCssOutput();
+    renderMatrixOutput();
+  };
+
+  const renderCssOutput = () => {
+    const css = `#cube {
+  width: ${R.cubeW.value}px;
+  height: ${R.cubeH.value}px;
+  transform-origin: ${R.originX.value}% ${R.originY.value}% ${R.originZ.value}px;
+  transform: ${buildTransform().replace(/\s+/g, " ")};
+  transform-style: ${transformStyleCheckbox.checked ? "preserve-3d" : "flat"};
+  backface-visibility: ${backfaceVisibilityCheckbox.checked ? "visible" : "hidden"};
+  opacity: ${R.opacity.value};
+  filter: blur(${R.blur.value}px);
+  mix-blend-mode: ${mixBlendSelect.value};
+}
+
+#outputContainer {
+  perspective: ${perspectiveEnabledCheckbox.checked ? R.perspective.value + "px" : "none"};
+  perspective-origin: ${R.perspectiveOriginX.value}% ${R.perspectiveOriginY.value}%;
+}`;
+    cssOutput.textContent = css;
+  };
+
+  const renderMatrixOutput = () => {
+    const m = getComputedStyle(cube).transform;
+    if (m === "none") { matrixOutput.textContent = "Computed matrix: none"; return; }
+    const nums = m.match(/matrix3d\(([^)]+)\)/);
+    if (nums) {
+      const v = nums[1].split(",").map((n) => parseFloat(n.trim()));
+      const rows = [];
+      for (let r = 0; r < 4; r++) {
+        rows.push(v.slice(r * 4, r * 4 + 4).map((n) => n.toFixed(3).padStart(9)).join(" "));
+      }
+      matrixOutput.textContent = "Computed matrix3d (4×4):\n" + rows.join("\n");
+    } else {
+      matrixOutput.textContent = "Computed: " + m;
+    }
+  };
+
+  PAIRS.forEach(([name]) => {
+    const r = R[name], n = N[name];
+    r.addEventListener("input", () => {
+      if (snapCheckbox.checked && name.startsWith("rotate")) r.value = snapValue(num(r));
+      syncFromRange(name);
+      updateTransform();
+    });
+    r.addEventListener("dblclick", (e) => {
+      resetInput(e.currentTarget);
+      syncFromRange(name);
+      updateTransform();
+    });
+    if (n) n.addEventListener("input", () => { r.value = n.value; setOutput(name); updateTransform(); });
+  });
+
+  [
+    backfaceVisibilityCheckbox, transformStyleCheckbox, willChangeCheckbox,
+    elementPerspectiveCheckbox, snapCheckbox, perspectiveEnabledCheckbox,
+    showAxisCheckbox, showFloorCheckbox, showFaceLabelsCheckbox, wireframeCheckbox,
+  ].forEach((cb) => cb.addEventListener("input", updateTransform));
+
+  mixBlendSelect.addEventListener("change", updateTransform);
+  transformOrderSelect.addEventListener("change", updateTransform);
+  wireframeCheckbox.addEventListener("change", () => document.body.classList.toggle("wireframe", wireframeCheckbox.checked));
+  darkModeCheckbox.addEventListener("change", () => document.body.classList.toggle("dark", darkModeCheckbox.checked));
+
+  document.querySelectorAll(".axisReset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = $(btn.dataset.target);
+      if (target) {
+        resetInput(target);
+        const match = PAIRS.find(([, rid]) => rid === target.id);
+        if (match) syncFromRange(match[0]);
+        updateTransform();
+      }
+    });
+  });
+
+  document.querySelectorAll(".resetSectionButton").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const sec = e.currentTarget.closest("fieldset");
+      if (sec) resetContainer(sec);
+      PAIRS.forEach(([n]) => { if (N[n]) N[n].value = R[n].value; setOutput(n); });
+      updateTransform();
+    });
+  });
+
+  [$("resetAllButton"), $("resetAllButton2")].forEach((b) => {
+    b.addEventListener("click", () => {
+      resetContainer(allTransformFieldset);
+      backfaceVisibilityCheckbox.checked = true;
+      transformStyleCheckbox.checked = true;
+      willChangeCheckbox.checked = false;
+      elementPerspectiveCheckbox.checked = false;
+      snapCheckbox.checked = false;
+      perspectiveEnabledCheckbox.checked = true;
+      mixBlendSelect.value = "normal";
+      transformOrderSelect.value = "translate,rotate,scale,skew";
+      spinCheckbox.checked = false;
+      stopSpin();
+      PAIRS.forEach(([n]) => { if (N[n]) N[n].value = R[n].value; setOutput(n); });
+      updateTransform();
+    });
+  });
+
+  const stopSpin = () => {
+    state.spinning = false;
+    state.spinRAF && cancelAnimationFrame(state.spinRAF);
+    state.spinRAF = null;
+    spinPlayPauseBtn.textContent = "▶";
+  };
+  const startSpin = () => {
+    if (state.spinning) return;
+    state.spinning = true;
+    state.lastTime = performance.now();
+    spinPlayPauseBtn.textContent = state.spinPaused ? "▶" : "⏸";
+    const tick = (t) => {
+      if (!state.spinning) return;
+      if (!state.spinPaused) {
+        const dt = Math.min(50, t - state.lastTime) / 1000;
+        const speed = num(R.spinSpeed) * 30;
+        state.spinAngle.x += speed * dt * 0.6;
+        state.spinAngle.y += speed * dt;
+        state.spinAngle.z += speed * dt * 0.3;
+        cube.style.transform = buildTransform();
+        renderCssOutput();
+        renderMatrixOutput();
+      }
+      state.lastTime = t;
+      state.spinRAF = requestAnimationFrame(tick);
+    };
+    state.spinRAF = requestAnimationFrame(tick);
+  };
+
+  spinCheckbox.addEventListener("change", () => { if (spinCheckbox.checked) startSpin(); else stopSpin(); });
+  spinPlayPauseBtn.addEventListener("click", () => {
+    if (!state.spinning) { spinCheckbox.checked = true; startSpin(); }
+    state.spinPaused = !state.spinPaused;
+    spinPlayPauseBtn.textContent = state.spinPaused ? "▶" : "⏸";
+  });
+
+  cube.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    state.drag = { x: e.clientX, y: e.clientY, rx: num(R.rotateY), ry: num(R.rotateX) };
+    cube.setPointerCapture(e.pointerId);
+    cube.classList.add("dragging");
+  });
+  cube.addEventListener("pointermove", (e) => {
+    if (!state.drag) return;
+    const dx = e.clientX - state.drag.x;
+    const dy = e.clientY - state.drag.y;
+    R.rotateY.value = state.drag.rx + dx * 0.5;
+    R.rotateX.value = state.drag.ry - dy * 0.5;
+    syncFromRange("rotateX"); syncFromRange("rotateY");
+    updateTransform();
+  });
+  cube.addEventListener("pointerup", () => { state.drag = null; cube.classList.remove("dragging"); });
+
+  const PRESETS = {
+    front: { rotateX: 0, rotateY: 0, rotateZ: 0, translateX: 0, translateY: 0, translateZ: 0, scaleX: 1, scaleY: 1, scaleZ: 1, skewX: 0, skewY: 0 },
+    isometric: { rotateX: -30, rotateY: -45, rotateZ: 0, translateX: 0, translateY: 0, translateZ: 0, scaleX: 1, scaleY: 1, scaleZ: 1, skewX: 0, skewY: 0 },
+    tilt: { rotateX: 25, rotateY: 20, rotateZ: -10, translateZ: 20 },
+    big: { scaleX: 1.6, scaleY: 1.6, scaleZ: 1.6, translateZ: 60 },
+    skew: { skewX: 15, skewY: -10, rotateX: 15 },
+  };
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = PRESETS[btn.dataset.preset];
+      Object.entries(p).forEach(([k, v]) => { if (R[k]) R[k].value = v; });
+      PAIRS.forEach(([n]) => { if (N[n]) N[n].value = R[n].value; setOutput(n); });
+      updateTransform();
+    });
+  });
+
+  $("copyCssButton").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(cssOutput.textContent);
+      $("copyCssButton").textContent = "✓ Copied!";
+      setTimeout(() => ($("copyCssButton").textContent = "📋 Copy CSS"), 1200);
+    } catch (err) { alert("Copy failed: " + err); }
+  });
+
+  $("exportButton").addEventListener("click", () => {
+    const html = document.documentElement.outerHTML;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "transform-playground.html"; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  $("syncUrlButton").addEventListener("click", () => {
+    const params = new URLSearchParams();
+    PAIRS.forEach(([n]) => params.set(n, R[n].value));
+    params.set("order", transformOrderSelect.value);
+    params.set("bf", backfaceVisibilityCheckbox.checked ? "1" : "0");
+    params.set("p3d", transformStyleCheckbox.checked ? "1" : "0");
+    params.set("ep", elementPerspectiveCheckbox.checked ? "1" : "0");
+    params.set("pe", perspectiveEnabledCheckbox.checked ? "1" : "0");
+    params.set("mb", mixBlendSelect.value);
+    const url = location.origin + location.pathname + "#" + params.toString();
+    navigator.clipboard.writeText(url).then(() => {
+      $("syncUrlButton").textContent = "✓ Link copied";
+      setTimeout(() => ($("syncUrlButton").textContent = "🔗 Copy share URL"), 1200);
+    });
+  });
+
+  const loadFromUrl = () => {
+    if (!location.hash) return;
+    const p = new URLSearchParams(location.hash.slice(1));
+    PAIRS.forEach(([n]) => { if (p.has(n)) R[n].value = p.get(n); });
+    if (p.has("order")) transformOrderSelect.value = p.get("order");
+    if (p.has("bf")) backfaceVisibilityCheckbox.checked = p.get("bf") === "1";
+    if (p.has("p3d")) transformStyleCheckbox.checked = p.get("p3d") === "1";
+    if (p.has("ep")) elementPerspectiveCheckbox.checked = p.get("ep") === "1";
+    if (p.has("pe")) perspectiveEnabledCheckbox.checked = p.get("pe") === "1";
+    if (p.has("mb")) mixBlendSelect.value = p.get("mb");
+    PAIRS.forEach(([n]) => { if (N[n]) N[n].value = R[n].value; });
+  };
+
+  loadFromUrl();
+  document.body.classList.toggle("wireframe", wireframeCheckbox.checked);
+  updateTransform();
+})();
+</script>
+</body>
+</html>

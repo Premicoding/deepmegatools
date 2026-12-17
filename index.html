@@ -242,9 +242,11 @@
             border-radius: 50px; font-weight: 600; cursor: pointer;
         }
         main { flex: 1; padding-bottom: 60px; }
+        
+        /* RESPONSIVE GRID: 4 -> 3 -> 2 -> 1 */
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 20px;
         }
         .tool-card {
@@ -337,6 +339,14 @@
             padding-top: 20px;
         }
 
+        /* 3 CARDS PER ROW (Laptop / Small Desktop) */
+        @media (max-width: 1150px) {
+            .tools-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* 2 CARDS PER ROW (Tablet) */
         @media (max-width: 900px) {
             .nav-links { display: none; }
             .btn-start { display: none; }
@@ -358,19 +368,16 @@
             }
             .search-wrapper .fa-search { left: 18px; font-size: 1rem; }
             .search-btn { padding: 8px 20px; right: 5px; }
-            .tools-grid { display: flex; flex-direction: column; gap: 15px; }
+            .tools-grid { 
+                grid-template-columns: repeat(2, 1fr); 
+                gap: 15px; 
+            }
             .tool-card {
-                flex-direction: row; padding: 15px; border-radius: 12px;
-                align-items: flex-start; gap: 15px;
+                padding: 18px; border-radius: 12px;
                 box-shadow: 0 2px 8px rgba(0,0,0,0.04);
             }
             .tool-card:hover { transform: none; }
-            .tool-card .icon-box { margin-bottom: 0; min-width: 45px; height: 45px; }
-            .tool-content { display: flex; flex-direction: column; }
-            .card-category-badge {
-                display: block; font-size: 0.7rem; color: var(--red-color);
-                font-weight: 700; text-transform: uppercase; margin-bottom: 4px;
-            }
+            .tool-card .icon-box { margin-bottom: 12px; min-width: 45px; height: 45px; }
             .tool-card h3 { font-size: 1.05rem; margin-bottom: 5px; line-height: 1.3; }
             .tool-card p { font-size: 0.8rem; }
             .footer-container { grid-template-columns: 1fr; text-align: center; }
@@ -386,6 +393,28 @@
                 padding-top: 15px;
             }
         }
+
+        /* 1 CARD PER ROW (Mobile - Horizontal Layout like Screenshot 1) */
+        @media (max-width: 600px) {
+            .tools-grid { 
+                grid-template-columns: 1fr; 
+                gap: 15px; 
+            }
+            .tool-card {
+                flex-direction: row; padding: 15px; border-radius: 12px;
+                align-items: flex-start; gap: 15px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            }
+            .tool-card .icon-box { margin-bottom: 0; min-width: 45px; height: 45px; }
+            .tool-content { display: flex; flex-direction: column; }
+            .card-category-badge {
+                display: block; font-size: 0.7rem; color: var(--red-color);
+                font-weight: 700; text-transform: uppercase; margin-bottom: 4px;
+            }
+            .tool-card h3 { font-size: 1.05rem; margin-bottom: 5px; line-height: 1.3; }
+            .tool-card p { font-size: 0.8rem; }
+        }
+
         .site-footer { background-color: #111827; color: #d1d5db; padding-top: 60px; margin-top: auto; }
         .footer-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; padding-bottom: 40px; }
         .footer-col h3 { color: #ffffff; font-size: 1.1rem; margin-bottom: 20px; font-weight: 600; position: relative; }
